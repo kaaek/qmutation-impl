@@ -218,7 +218,7 @@ Rules for every figure:
 
 | Figure | Inputs | What it shows |
 |---|---|---|
-| F1 | `results.csv` | Log-log scatter in three panels (regular, sparse, disjoint) with shared axes. Measured n\* against predicted n̂. The line y = x is solid. The band between y = 0.5x and y = 2x is shaded. Points are coloured by basis. A censored n\* is an upward triangle on the top edge. Each panel corner shows the pair count, the share inside the band, and Spearman ρ. |
+| F1 | `results.csv` | Log-log scatter in three panels (regular, sparse, disjoint) with shared axes. Measured n\* against predicted n̂. The line y = x is solid. The band between y = 0.5x and y = 2x is shaded. Points are coloured by basis. A right-censored n\* is a filled upward triangle on the top edge. A left-censored n\* is a hollow upward triangle at its finite n\*. Each panel corner shows the pair count, the share inside the band, and Spearman ρ. |
 | F2 | `results.csv` | Boxplots of n\*/n̂ on a log y axis, grouped by basis within each regime. A line at 1, the band from 0.5 to 2, and jittered points on top. The pair count is under each box. |
 | F3 | `results.csv` | Grouped bars of the share of killable mutants killed at 100, 2^(n+1), 10^4 and 10^5 shots. One bar each for Z, X and Y, with all circuits pooled. The y range is 0 to 100 percent. A note says that 2^(n+1) uses the qubit count of each circuit. |
 | F4 | `results.csv` | Stacked horizontal bars of the mutant count per circuit and class: equivalent, Z-killable, Z-blind, mixed-basis-only. Each bar shows its total. |
