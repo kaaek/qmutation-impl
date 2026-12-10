@@ -1,6 +1,6 @@
 # Folder structure
 
-This is the planned tree. Nothing below `docs/` exists yet.
+This is the planned tree. Some files may not exist yet; the build order says which come first.
 
 ```
 qmutation-impl/
