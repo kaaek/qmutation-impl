@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Run outputs: we keep the CSVs of the final run, not the raw counts
+data/runs/**/counts/
+*.npz
+
+# Figures are rebuilt from data/runs/
+figures/

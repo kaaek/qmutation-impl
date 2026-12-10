@@ -2,7 +2,7 @@
 
 ## Python
 
-PennyLane 0.45.1 needs Python 3.11 or newer. So do pandas 3.1.2 and matplotlib 3.11.2. We set the minimum to 3.11. We then pin one exact interpreter in `.python-version`. We choose it when we first install, and it must pass the full test suite. We have not yet checked which interpreter versions PennyLane 0.45.1 supports on the newest releases.
+NumPy 2.5.5 needs Python 3.12 or newer, so we set the minimum to 3.12. PennyLane 0.45.1, pandas 3.1.2 and matplotlib 3.11.2 need 3.11 or newer. We pin CPython 3.12.15 in `.python-version`. The full test suite passes on it.
 
 ## Simulator
 
@@ -15,7 +15,7 @@ PennyLane is the only simulator. We use the `default.qubit` device for every cir
 
 ## Libraries
 
-Versions are the latest stable releases we read from PyPI on 2026-12-10. We checked each one alone. We have not yet installed them together.
+Versions are the latest stable releases we read from PyPI on 2026-12-10. We resolved and installed them together with `uv` on CPython 3.12.15. Every pin resolved, so we changed none.
 
 | Package | Version | Use |
 |---|---|---|
