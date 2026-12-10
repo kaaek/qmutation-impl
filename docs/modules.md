@@ -20,6 +20,10 @@ class Circuit:
 Basis = Literal["Z", "X", "Y"]
 ```
 
+`Gate` and `Circuit` check themselves in `__post_init__`. `Gate` checks the name, the wire count, repeated wires and the parameter count. `Circuit` checks that each wire lies in `0..n_qubits-1`. The table is `GATE_TABLE` in `circuits.py`, which maps each name to its number of wires and parameters. The names are `H`, `X`, `Y`, `Z`, `S`, `T`, `Rz`, `CNOT`, `CZ`, `CPhase`, `SWAP` and `Toffoli`. `CPhase` takes the angle first and the control wire first in `wires`.
+
+`circuits.py` holds no PennyLane code. `simulate.py` builds the PennyLane circuit from a `Circuit`.
+
 `Circuit` is immutable, so a mutant never changes its parent. The gate names we allow are fixed in one table: H, X, Y, Z, S, T, Rz, CNOT, CZ, controlled phase, SWAP and Toffoli. We confirm each PennyLane operation name against the pinned version when we write the table. A gate with a wire outside `0..n_qubits-1`, a repeated wire, or an unknown name raises `ValueError`.
 
 ## `simulate.py`
@@ -42,6 +46,8 @@ def statevector(circuit: Circuit) -> np.ndarray: ...
 def list_benchmarks() -> list[str]: ...
 def get_benchmark(name: str) -> Circuit: ...
 ```
+
+Each circuit starts from the all-zero state, so some of them first apply X gates to prepare an input. `qft3` acts on |100⟩. `adder2` adds 3 and 1 modulo 4 on wires 0 to 3, with wire 4 as the carry ancilla. `grover2` marks 11 and does one round. `dj3` uses the balanced oracle x0 XOR x1 and an ancilla on wire 2. `teleport` sends the state H then T from wire 0 to wire 2.
 
 Names: `bell`, `ghz3`, `qft3`, `grover2`, `dj3`, `adder2`, `teleport`. Teleportation uses deferred measurement, so it has no mid-circuit measurement. Each circuit has at most five qubits. An unknown name raises `KeyError`. `get_benchmark("bell")` returns `[H(0), CNOT(0,1)]` on 2 qubits.
 
