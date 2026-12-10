@@ -82,6 +82,8 @@ def run(config_path: Path) -> str:
     started = datetime.now(UTC)
     run_id = started.strftime("%Y%m%dT%H%MZ")
     run_dir = RUNS_DIR / run_id
+    if run_dir.exists():
+        raise FileExistsError(f"run folder already exists: {run_dir}")
     rows: list[dict] = []
     kill_rates: list[dict] = []
     counts: dict[str, dict[str, np.ndarray]] = {}
