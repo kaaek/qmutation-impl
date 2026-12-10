@@ -127,9 +127,14 @@ def fig_predicted_vs_measured(df: pd.DataFrame, title: bool) -> Figure:
             rows = part[part["basis"] == basis]
             done = rows[rows["censor"] == "none"]
             ax.scatter(done["n_hat"], done["n_star"], s=14, color=BASIS_COLOURS[basis])
-            cut = rows[rows["censor"] != "none"]
+            left = rows[rows["censor"] == "left"]
             ax.scatter(
-                cut["n_hat"], np.full(len(cut), hi), s=22, marker="^",
+                left["n_hat"], left["n_star"], s=22, marker="^", facecolors="none",
+                edgecolors=BASIS_COLOURS[basis],
+            )
+            right = rows[rows["censor"] == "right"]
+            ax.scatter(
+                right["n_hat"], np.full(len(right), hi), s=22, marker="^",
                 color=BASIS_COLOURS[basis], clip_on=False,
             )
         ax.set_title(name)
@@ -139,7 +144,10 @@ def fig_predicted_vs_measured(df: pd.DataFrame, title: bool) -> Figure:
     handles = [
         Line2D([], [], marker="o", ls="", color=BASIS_COLOURS[b], label=b) for b in BASES
     ]
-    handles.append(Line2D([], [], marker="^", ls="", color="black", label="censored n*"))
+    handles.append(Line2D([], [], marker="^", ls="", color="black", label="right-censored n*"))
+    handles.append(
+        Line2D([], [], marker="^", ls="", color="black", markerfacecolor="none", label="left-censored n*")
+    )
     axes[2].legend(handles=handles, loc="lower right")
     return fig
 

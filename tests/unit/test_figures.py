@@ -12,6 +12,7 @@ from qmutation import figures
 from qmutation.analysis import mutant_count_table
 
 RESULTS = bell_results()
+REGIMES_INDEX = {"regular": 0, "sparse": 1, "disjoint": 2}
 KILL_RATES = bell_kill_rates()
 KEYS = ["F1", "F2", "F3", "F4", "F5"]
 
@@ -100,6 +101,21 @@ def test_f1_has_three_panels_and_a_triangle_on_the_top_edge() -> None:
     top = fig.axes[0].get_ylim()[1]
     disjoint = fig.axes[2]
     assert any(np.isclose(o[1], top) for c in disjoint.collections for o in c.get_offsets())
+
+
+def test_f1_plots_a_left_censored_pair_at_its_finite_n_star() -> None:
+    pairs = figures.prediction_pairs(RESULTS)
+    row = pairs[pairs["censor"] == "none"].iloc[0]
+    results = RESULTS.copy()
+    mask = (results["mutant_id"] == row["mutant_id"]) & (results["basis"] == row["basis"])
+    results.loc[mask, "censor"] = "left"
+    fig = figures.fig_predicted_vs_measured(results, False)
+    ax = fig.axes[REGIMES_INDEX[row["regime"]]]
+    top = ax.get_ylim()[1]
+    hollow = [c for c in ax.collections if len(c.get_facecolor()) == 0]
+    points = [tuple(o) for c in hollow for o in c.get_offsets()]
+    assert any(np.isclose(x, row["n_hat"]) and np.isclose(y, row["n_star"]) for x, y in points)
+    assert not any(np.isclose(y, top) and np.isclose(x, row["n_hat"]) for x, y in points)
 
 
 def test_f1_with_no_pairs_still_renders() -> None:
