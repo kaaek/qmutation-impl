@@ -176,15 +176,17 @@ def seed_for(master_seed: int, mutant_id: str, basis: Basis) -> np.random.SeedSe
 ```python
 def mutant_count_table(results: pd.DataFrame) -> pd.DataFrame: ...
 def regime(p: np.ndarray, q: np.ndarray, n: float) -> Literal["regular", "sparse", "disjoint"]: ...
+def prediction_pairs(results: pd.DataFrame) -> pd.DataFrame: ...
 def prediction_accuracy(results: pd.DataFrame) -> pd.DataFrame: ...
 def budget_sufficiency(results: pd.DataFrame, qubits: Mapping[str, int],
                        budgets: Sequence[str] = ("100", "2^(n+1)", "1e4", "1e5")) -> pd.DataFrame: ...
 ```
 
 - **Regimes.** A pair is `disjoint` if p and q share no outcome with nonzero probability. It is `regular` if every outcome with p + q > 0 has expected count n(p + q)/2 of at least 5 at n = n̂. Otherwise it is `sparse`.
-- **`prediction_accuracy`** gives, by regime, the median and quartiles of n\*/n̂, the share of pairs with 0.5 ≤ n\*/n̂ ≤ 2, and the Spearman rank correlation of n\* and n̂. It uses only pairs with a finite n̂ and an uncensored n\*. It reports the censored pairs as separate counts.
-- **`budget_sufficiency`** gives, per basis and budget, the share of killable mutants with n̂ at most the budget. A killable mutant has a finite n̂ in at least one of Z, X, Y. The budget 2^(n+1) uses the qubit count of each circuit.
-- **`mutant_count_table`** gives one row per circuit and four columns: equivalent, Z-killable, Z-blind, mixed-basis-only. It is a description of the data and tests no hypothesis.
+- **`prediction_pairs`** returns the rows with a finite n̂ and a sampler result, with n̂ and n\* as numbers (`inf` for a right-censored n\*) and the ratio n\*/n̂ (empty for a censored n\*). `prediction_accuracy` and the figures F1, F2 and F5 share it.
+- **`prediction_accuracy`** gives one row per regime with, by regime, the median and quartiles of n\*/n̂, the share of pairs with 0.5 ≤ n\*/n̂ ≤ 2, and the Spearman rank correlation of n\* and n̂. It uses only pairs with a finite n̂ and an uncensored n\*. It reports the left and right censored pairs as separate counts.
+- **`budget_sufficiency`** gives, per basis and budget, the share of killable mutants with n̂ at most the budget. It has the columns `basis`, `budget`, `killed`, `killable` and `share`. A killable mutant has a finite n̂ in at least one of Z, X, Y. The budget 2^(n+1) uses the qubit count of each circuit.
+- **`mutant_count_table`** gives one row per circuit and four columns: equivalent, Z-killable, Z-blind, mixed-basis-only. The index is the circuit and the columns are the four label values. It is a description of the data and tests no hypothesis.
 - Every function is pure. It reads a DataFrame and returns one.
 
 ## `figures.py`
@@ -196,8 +198,9 @@ def fig_predicted_vs_measured(df: pd.DataFrame, title: bool) -> Figure: ...   # 
 def fig_error_by_regime(df: pd.DataFrame, title: bool) -> Figure: ...         # F2
 def fig_budget_sufficiency(df: pd.DataFrame, title: bool) -> Figure: ...      # F3
 def fig_mutant_classes(df: pd.DataFrame, title: bool) -> Figure: ...          # F4
-def fig_kill_curve(df: pd.DataFrame, title: bool) -> Figure: ...              # F5
-def save_all(run_id: str) -> None: ...
+def fig_kill_curve(df: pd.DataFrame, kill_rates: pd.DataFrame, title: bool) -> Figure: ...  # F5
+def save_all(run_id: str, *, runs_dir: Path = Path("data/runs"),
+             figures_dir: Path = Path("figures")) -> None: ...
 ```
 
 Rules for every figure:
@@ -207,11 +210,11 @@ Rules for every figure:
 - The width is 6.5 in for a full figure and 3.3 in for a half figure. The font is sans-serif at 10 pt.
 - The basis colours are fixed for all figures. We use the Okabe-Ito palette, with one colour each for Z, X and Y.
 - Axis labels use plain units: "shots per circuit" for shots, and "dimensionless" for ratios.
-- Any jitter uses a fixed seed, so a figure looks the same each time we draw it.
+- Any jitter uses fixed offsets from a fixed sequence, so a figure looks the same each time we draw it. We make no random generator here.
 - The pooled versions only. We make no per-circuit grids.
 - A function raises `ValueError` if a column it needs is missing.
 
-`save_all(run_id)` reads the run folder, draws all five figures twice (with and without title), and writes each one as PDF and PNG. The PNG has 300 dpi. It writes into `figures/<run_id>/titled/` and `figures/<run_id>/untitled/`. It also writes the F4 data as a CSV and a LaTeX table into `figures/<run_id>/tables/`. It raises `FileExistsError` if the figure folder for that run already exists.
+`save_all(run_id)` reads `results.csv` and `kill_rates.csv` from the run folder in `runs_dir`, draws all five figures twice (with and without title), and writes each one as PDF and PNG. The PNG has 300 dpi. It writes into `figures_dir/<run_id>/titled/` and `figures/<run_id>/untitled/`. It also writes the F4 data as a CSV and a LaTeX table into `figures/<run_id>/tables/`. It raises `FileExistsError` if the figure folder for that run already exists.
 
 | Figure | Inputs | What it shows |
 |---|---|---|
@@ -219,7 +222,7 @@ Rules for every figure:
 | F2 | `results.csv` | Boxplots of n\*/n̂ on a log y axis, grouped by basis within each regime. A line at 1, the band from 0.5 to 2, and jittered points on top. The pair count is under each box. |
 | F3 | `results.csv` | Grouped bars of the share of killable mutants killed at 100, 2^(n+1), 10^4 and 10^5 shots. One bar each for Z, X and Y, with all circuits pooled. The y range is 0 to 100 percent. A note says that 2^(n+1) uses the qubit count of each circuit. |
 | F4 | `results.csv` | Stacked horizontal bars of the mutant count per circuit and class: equivalent, Z-killable, Z-blind, mixed-basis-only. Each bar shows its total. |
-| F5 | `kill_rates.csv`, `results.csv` | Kill rate against shots on a log x axis, one curve per basis, for Bell Mutant A (`bell/insert/after1-q0/S`). A line at 0.95. A dashed vertical line at n̂ for each basis, and a dot at n\*. |
+| F5 | `kill_rates.csv`, `results.csv` (passed as the two DataFrames `kill_rates` and `df`) | Kill rate against shots on a log x axis, one curve per basis, for Bell Mutant A (`bell/insert/after1-q0/S`). A line at 0.95. A dashed vertical line at n̂ for each basis, and a dot at n\*. |
 
 The titles and axis labels are fixed text:
 
