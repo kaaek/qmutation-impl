@@ -13,7 +13,7 @@ We build the classifier first. It needs no sampling and it gives the mutant-coun
 | 4 | `predictor` | λ\* matches the three known values; Bell n̂ values match the design |
 | 5 | `sampler`, `seeding` | Same seed gives the same counts; the Bell run gives n\* near the design values |
 | 6 | `store`, `config`, `__main__` | A full Bell run writes a valid results CSV |
-| 7 | `analysis`, `figures` | The budget table for Bell matches the design; the Q2 plot renders |
+| 7 | `analysis`, `figures` | The budget table for Bell matches the design; all five figures render and `save_all` writes every file |
 | 8 | Full run on all seven circuits | The self-check passes and the run folder is complete |
 
 Step 3 gives the first result, the mutant-count table. Steps 4 to 7 give the Q2 result.
@@ -54,6 +54,19 @@ These use the numbers in [architecture.md](architecture.md). They are the main c
 We compare floats to two decimals for n̂ and to 1e-9 for probabilities.
 
 The design's n\* values (19, 20, 13, 19) come from one seeded run on an integer grid. The real grid is logarithmic, so we do not test exact n\*. We test that n\* for each Bell case lies between 0.5 and 2 times n̂, and that its kill rate is at least 0.95.
+
+### Figure tests
+
+We run these on a small results table built from the Bell mutants. They check files and labels, not pixels.
+
+- **Renders.** Each of `fig_predicted_vs_measured`, `fig_error_by_regime`, `fig_budget_sufficiency`, `fig_mutant_classes` and `fig_kill_curve` returns a `Figure` with `title=True` and with `title=False`.
+- **Labels.** The axis labels equal the fixed text in [modules.md](modules.md). With `title=True` the title equals the fixed text. With `title=False` there is no title.
+- **Same except the title.** The titled and untitled versions of a figure have the same axes, data and labels.
+- **Files.** After `save_all`, `figures/<run_id>/titled/` and `figures/<run_id>/untitled/` each hold five PDF files and five PNG files. The PNG files have 300 dpi.
+- **Colours.** The colours of Z, X and Y are the same in every figure.
+- **Jitter.** Two draws of the same figure give the same point positions.
+- **No grids.** `save_all` writes no per-circuit figure.
+- **F4 tables.** `save_all` writes the CSV and the LaTeX table, and the CSV counts equal the mutant-count table.
 
 ### Integration tests
 

@@ -18,7 +18,7 @@ flowchart LR
 | Basis study pipeline | Circuits, mutant rules, settings | Results CSV, tables, figures | One row per mutant and basis |
 | PennyLane (`default.qubit`) | A gate list and a basis | Probabilities or a state vector | Bell state (0.707, 0, 0, 0.707) |
 | Muskit operators and prior studies | Nothing, they are background | The allowed one-gate edits | "Replace a gate", "insert S, T or Z" |
-| Course report and slides | Tables and figures | The Q2 answer, the budget table, the count table | Plot of n̂ against n* |
+| Course report and slides | Tables and figures | The Q2 answer, the budget table, the count table | Plot of n* against n̂ (F1) |
 
 ## Level 2: containers
 

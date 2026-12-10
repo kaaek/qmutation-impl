@@ -23,7 +23,7 @@ qmutation-impl/
 │       ├── sampler.py        part 5: seeded chi-square runs, n*
 │       ├── store.py          read and write the results CSV and raw counts
 │       ├── analysis.py       part 6: tables and statistics
-│       └── figures.py        plots from the analysis output
+│       └── figures.py        the five figures F1 to F5 and save_all
 ├── tests/
 │   ├── unit/                 one test file per module
 │   ├── golden/               Bell mutants A and B, fixed expected numbers
@@ -32,7 +32,11 @@ qmutation-impl/
 │   └── default.toml          shot grid, runs, α, tolerance, master seed
 ├── data/
 │   └── runs/<run_id>/        one folder per run: results, counts, manifest
-├── figures/                  figures made from a run, named by run_id
+├── figures/                  figures made from a run
+│   └── <run_id>/
+│       ├── titled/           F1 to F5 as PDF and PNG, with the in-figure title
+│       ├── untitled/         the same files without the title
+│       └── tables/           F4 data as CSV and LaTeX table
 ├── scripts/                  thin wrappers: run the study, rebuild the tables
 └── docs/                     this documentation
 ```
@@ -45,7 +49,7 @@ qmutation-impl/
 | `tests/integration/` | Whole-pipeline tests on two small circuits. |
 | `configs/` | Settings files in TOML. A run copies its config into its run folder. |
 | `data/runs/` | Outputs of each run. Git ignores the raw counts. We commit the CSVs of the final run. |
-| `figures/` | Plots and table files for the report. We can rebuild them from `data/runs/`. |
+| `figures/` | One folder per run. It has `titled/` and `untitled/` with five figures each, as PDF and PNG (300 dpi), and `tables/` with the F4 data. We can rebuild it from `data/runs/`. |
 | `scripts/` | Short entry points. They hold no logic. |
 | `docs/` | The documents in this folder. |
 

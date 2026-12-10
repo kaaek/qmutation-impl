@@ -181,7 +181,51 @@ def budget_sufficiency(results: pd.DataFrame, qubits: Mapping[str, int],
 - **`mutant_count_table`** gives one row per circuit and four columns: equivalent, Z-killable, Z-blind, mixed-basis-only. It is a description of the data and tests no hypothesis.
 - Every function is pure. It reads a DataFrame and returns one.
 
-`figures.py` takes these outputs and writes the n̂ against n\* plot, split by regime. It has no logic beyond plotting.
+## `figures.py`
+
+It turns the analysis outputs into five figures. It has no logic beyond plotting. It uses matplotlib 3.11.2 only.
+
+```python
+def fig_predicted_vs_measured(df: pd.DataFrame, title: bool) -> Figure: ...   # F1
+def fig_error_by_regime(df: pd.DataFrame, title: bool) -> Figure: ...         # F2
+def fig_budget_sufficiency(df: pd.DataFrame, title: bool) -> Figure: ...      # F3
+def fig_mutant_classes(df: pd.DataFrame, title: bool) -> Figure: ...          # F4
+def fig_kill_curve(df: pd.DataFrame, title: bool) -> Figure: ...              # F5
+def save_all(run_id: str) -> None: ...
+```
+
+Rules for every figure:
+
+- Each `fig_*` function is pure. It reads a DataFrame and returns a `Figure`. It writes nothing and does not call `plt.show`.
+- `title=False` gives the same figure without the in-figure title. Nothing else changes.
+- The width is 6.5 in for a full figure and 3.3 in for a half figure. The font is sans-serif at 10 pt.
+- The basis colours are fixed for all figures. We use the Okabe-Ito palette, with one colour each for Z, X and Y.
+- Axis labels use plain units: "shots per circuit" for shots, and "dimensionless" for ratios.
+- Any jitter uses a fixed seed, so a figure looks the same each time we draw it.
+- The pooled versions only. We make no per-circuit grids.
+- A function raises `ValueError` if a column it needs is missing.
+
+`save_all(run_id)` reads the run folder, draws all five figures twice (with and without title), and writes each one as PDF and PNG. The PNG has 300 dpi. It writes into `figures/<run_id>/titled/` and `figures/<run_id>/untitled/`. It also writes the F4 data as a CSV and a LaTeX table into `figures/<run_id>/tables/`. It raises `FileExistsError` if the figure folder for that run already exists.
+
+| Figure | Inputs | What it shows |
+|---|---|---|
+| F1 | `results.csv` | Log-log scatter in three panels (regular, sparse, disjoint) with shared axes. Measured n\* against predicted n̂. The line y = x is solid. The band between y = 0.5x and y = 2x is shaded. Points are coloured by basis. A censored n\* is an upward triangle on the top edge. Each panel corner shows the pair count, the share inside the band, and Spearman ρ. |
+| F2 | `results.csv` | Boxplots of n\*/n̂ on a log y axis, grouped by basis within each regime. A line at 1, the band from 0.5 to 2, and jittered points on top. The pair count is under each box. |
+| F3 | `results.csv` | Grouped bars of the share of killable mutants killed at 100, 2^(n+1), 10^4 and 10^5 shots. One bar each for Z, X and Y, with all circuits pooled. The y range is 0 to 100 percent. A note says that 2^(n+1) uses the qubit count of each circuit. |
+| F4 | `results.csv` | Stacked horizontal bars of the mutant count per circuit and class: equivalent, Z-killable, Z-blind, mixed-basis-only. Each bar shows its total. |
+| F5 | `kill_rates.csv`, `results.csv` | Kill rate against shots on a log x axis, one curve per basis, for Bell Mutant A (`bell/insert/after1-q0/S`). A line at 0.95. A dashed vertical line at n̂ for each basis, and a dot at n\*. |
+
+The titles and axis labels are fixed text:
+
+| Figure | Title | X label | Y label |
+|---|---|---|---|
+| F1 | Measured against predicted shots to kill, by regime | Predicted shots to kill, n̂ (shots per circuit) | Measured shots to kill, n\* (shots per circuit, 95% kill rate) |
+| F2 | Prediction error by regime | Regime | Ratio n\*/n̂ (dimensionless) |
+| F3 | Share of killable mutants killed within each shot budget | Shot budget (shots per circuit) | Killable mutants killed (%) |
+| F4 | Mutant classes by circuit | Mutants (count) | Benchmark circuit |
+| F5 | Kill rate against shots, Bell mutant A (S inserted after H) | Shots per circuit, n (log scale) | Kill rate (share of 200 seeded runs that reject the original, α = 0.05) |
+
+In F5 the Z basis has no n̂ and no n\*, since Mutant A has Δ = 0 in Z. We draw its curve and no marker.
 
 ## Orchestration
 
