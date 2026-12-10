@@ -71,7 +71,10 @@ def generate_mutants(circuit: Circuit) -> list[Mutant]: ...
 - We drop a mutant whose gate list equals an earlier one. We keep the first edit label.
 - The order is deterministic. Ids are unique and stable, because seeds depend on them.
 - For Bell, the output must contain `bell/insert/after1-q0/S` (Mutant A) and `bell/replace/g1/Z` (Mutant B).
-- Which gates we may insert and replace with is a table in this module. We fix it before the first full run and record it in the manifest.
+- Which gates we may insert and replace with is a table in this module (`INSERT_MUSKIT`, `INSERT_PHASE` and `REPLACEMENTS`). We fix it before the first full run and record it in the manifest.
+- Inserts put one gate on one wire: H, X or Y (family `muskit`), and S, T or Z (family `phase`). A replace swaps a one-qubit gate for another one-qubit gate, or CNOT, CZ and SWAP among themselves. Rz angle edits are in family `phase`.
+- Id forms: `<circuit>/insert/after<k>-q<wire>/<gate>`, `<circuit>/delete/g<k>`, `<circuit>/replace/g<k>/<gate>`, `<circuit>/flip_angle/g<k>` and `<circuit>/shift_angle/g<k>/+pi8` or `/-pi8`.
+- We also drop a mutant whose gate list equals the parent.
 
 ## `classifier.py` (part 3)
 
@@ -92,7 +95,11 @@ class Classification:
 
 def classify(original: Circuit, mutant: Circuit, tol: float = 1e-9) -> Classification: ...
 def self_check(items: Sequence[Classification], tol: float = 1e-9) -> None: ...
+def count_labels(items: Sequence[Classification]) -> dict[Label, int]: ...
+def label_count_table(by_circuit: Mapping[str, Sequence[Classification]]) -> pd.DataFrame: ...
 ```
+
+`count_labels` counts the items per label. `label_count_table` gives one row per circuit and one column per label. `python -m qmutation.classifier` classifies all benchmark mutants, runs the self-check and prints this table. The table from `analysis.py` (`mutant_count_table`) gives the same counts from a stored results file.
 
 `classify` does four jobs.
 
