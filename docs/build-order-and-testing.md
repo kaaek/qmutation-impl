@@ -62,7 +62,7 @@ We run these on a small results table built from the Bell mutants. They check fi
 - **Renders.** Each of `fig_predicted_vs_measured`, `fig_error_by_regime`, `fig_budget_sufficiency`, `fig_mutant_classes` and `fig_kill_curve` returns a `Figure` with `title=True` and with `title=False`.
 - **Labels.** The axis labels equal the fixed text in [modules.md](modules.md). With `title=True` the title equals the fixed text. With `title=False` there is no title.
 - **Same except the title.** The titled and untitled versions of a figure have the same axes, data and labels.
-- **Files.** After `save_all`, `figures/<run_id>/titled/` and `figures/<run_id>/untitled/` each hold five PDF files and five PNG files. The PNG files have 300 dpi.
+- **Files.** After `save_all`, `data/runs/<run_id>/figures/titled/` and `data/runs/<run_id>/figures/untitled/` each hold five PDF files and five PNG files. The PNG files have 300 dpi.
 - **Colours.** The colours of Z, X and Y are the same in every figure.
 - **Jitter.** Two draws of the same figure give the same point positions.
 - **No grids.** `save_all` writes no per-circuit figure.

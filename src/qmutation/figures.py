@@ -280,10 +280,13 @@ def _latex_table(counts: pd.DataFrame) -> str:
 
 
 def save_all(
-    run_id: str, *, runs_dir: Path = Path("data/runs"), figures_dir: Path = Path("figures")
+    run_id: str, *, runs_dir: Path
 ) -> None:
-    """Write F1 to F5, with and without titles, as PDF and PNG, plus the F4 tables."""
-    out = figures_dir / run_id
+    """Write F1 to F5, with and without titles, as PDF and PNG, plus the F4 tables.
+
+    Everything goes to <runs_dir>/<run_id>/figures/. We refuse if that folder exists.
+    """
+    out = runs_dir / run_id / "figures"
     if out.exists():
         raise FileExistsError(out)
     results = pd.read_csv(runs_dir / run_id / "results.csv")

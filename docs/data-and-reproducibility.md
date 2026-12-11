@@ -10,7 +10,8 @@ data/runs/<run_id>/
 ├── manifest.json      package versions, Python version, git commit, start and end time
 ├── results.csv        one row per mutant and basis
 ├── kill_rates.csv     one row per mutant, basis and shot count
-└── counts/<circuit>.npz   raw counts
+├── counts/<circuit>.npz   raw counts
+└── figures/           titled/, untitled/ and tables/
 ```
 
 ## `results.csv`
@@ -67,4 +68,4 @@ So a cell gives the same counts whatever the order of the run, and whatever othe
 3. Run `python -m qmutation run --config data/runs/<run_id>/config.toml`.
 4. Compare the new `results.csv` with the old one. We expect byte-identical `label`, `delta`, `nu` and `n_hat` columns, and identical `n_star` for the same seeds. Floating-point text can differ in the last digit on another machine, so the comparison tolerance is 1e-12.
 
-To redo only the tables and figures, we run `python -m qmutation analyse --run <run_id>`. It reads the stored results and never simulates again. It writes the five figures to `figures/<run_id>/`, as PDF and PNG with and without titles (see [modules.md](modules.md)). Figure F5 reads `kill_rates.csv`.
+To redo only the tables and figures, we run `python -m qmutation analyse --run <run_id>`. It reads the stored results and never simulates again. It writes the five figures to `data/runs/<run_id>/figures/`, as PDF and PNG with and without titles (see [modules.md](modules.md)). Figure F5 reads `kill_rates.csv`.

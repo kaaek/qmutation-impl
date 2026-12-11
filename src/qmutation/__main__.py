@@ -22,8 +22,17 @@ if TYPE_CHECKING:
     from qmutation.mutants import Mutant
     from qmutation.sampler import SampleResult
 
-RUNS_DIR = Path("data/runs")
-FIGURES_DIR = Path("figures")
+
+def find_project_root(start: Path) -> Path:
+    """Return the nearest folder above start holding pyproject.toml, else the cwd."""
+    for folder in start.resolve().parents:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    return Path.cwd()
+
+
+PROJECT_ROOT = find_project_root(Path(__file__))
+RUNS_DIR = PROJECT_ROOT / "data" / "runs"
 BASES: tuple[Basis, ...] = ("Z", "X", "Y")
 RUN_STAGES = ["mutants", "classifier", "predictor", "sampler", "seeding", "analysis",
               "figures"]
@@ -105,7 +114,7 @@ def analyse(run_id: str, stages: dict[str, ModuleType] | None = None) -> None:
     stages = stages or load_stages(ANALYSE_STAGES)
     results = store.read_results(RUNS_DIR / run_id)
     print(stages["analysis"].mutant_count_table(results).to_string())
-    stages["figures"].save_all(run_id, runs_dir=RUNS_DIR, figures_dir=FIGURES_DIR)
+    stages["figures"].save_all(run_id, runs_dir=RUNS_DIR)
 
 
 def _run_circuit(name: str, run_id: str, config: Config, stages: dict[str, ModuleType],
