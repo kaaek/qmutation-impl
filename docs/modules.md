@@ -216,8 +216,7 @@ def fig_error_by_regime(df: pd.DataFrame, title: bool) -> Figure: ...         # 
 def fig_budget_sufficiency(df: pd.DataFrame, title: bool) -> Figure: ...      # F3
 def fig_mutant_classes(df: pd.DataFrame, title: bool) -> Figure: ...          # F4
 def fig_kill_curve(df: pd.DataFrame, kill_rates: pd.DataFrame, title: bool) -> Figure: ...  # F5
-def save_all(run_id: str, *, runs_dir: Path = Path("data/runs"),
-             figures_dir: Path = Path("figures")) -> None: ...
+def save_all(run_id: str, *, runs_dir: Path) -> None: ...
 ```
 
 Rules for every figure:
@@ -231,7 +230,7 @@ Rules for every figure:
 - The pooled versions only. We make no per-circuit grids.
 - A function raises `ValueError` if a column it needs is missing.
 
-`save_all(run_id)` reads `results.csv` and `kill_rates.csv` from the run folder in `runs_dir`, draws all five figures twice (with and without title), and writes each one as PDF and PNG. The PNG has 300 dpi. It writes into `figures_dir/<run_id>/titled/` and `figures/<run_id>/untitled/`. It also writes the F4 data as a CSV and a LaTeX table into `figures/<run_id>/tables/`. It raises `FileExistsError` if the figure folder for that run already exists.
+`save_all(run_id)` reads `results.csv` and `kill_rates.csv` from the run folder in `runs_dir`, draws all five figures twice (with and without title), and writes each one as PDF and PNG. The PNG has 300 dpi. It writes into `<runs_dir>/<run_id>/figures/titled/` and `<runs_dir>/<run_id>/figures/untitled/`. It also writes the F4 data as a CSV and a LaTeX table into `<runs_dir>/<run_id>/figures/tables/`. It raises `FileExistsError` if the `figures/` folder of that run already exists. A run folder without `figures/` is fine. The command line passes `runs_dir` as `data/runs` inside the project, whatever the current directory is.
 
 | Figure | Inputs | What it shows |
 |---|---|---|

@@ -169,3 +169,23 @@ def test_run_wires_the_stages_and_stores_results(monkeypatch: pytest.MonkeyPatch
     assert pd.isna(blind.censor) and pd.isna(blind.nu)
     assert (run_dir / "config.toml").exists() and (run_dir / "manifest.json").exists()
     assert "n" in capsys.readouterr().out
+
+
+def test_default_runs_dir_is_inside_the_project() -> None:
+    assert cli.RUNS_DIR.is_absolute()
+    assert cli.RUNS_DIR == cli.PROJECT_ROOT / "data" / "runs"
+    assert (cli.PROJECT_ROOT / "pyproject.toml").is_file()
+
+
+def test_analyse_passes_only_the_runs_dir(monkeypatch: pytest.MonkeyPatch,
+                                          tmp_path: Path) -> None:
+    seen: dict = {}
+    stages = fake_stages([])
+    stages["figures"].save_all = lambda run_id, **kw: seen.update(kw, run_id=run_id)
+    run_dir = tmp_path / "runs" / "r1"
+    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(cli, "store", SimpleNamespace(
+        read_results=lambda d: pd.DataFrame({"a": [1]})))
+    cli.analyse("r1", stages)
+    assert seen == {"run_id": "r1", "runs_dir": tmp_path / "runs"}
+    assert run_dir.parent == cli.RUNS_DIR

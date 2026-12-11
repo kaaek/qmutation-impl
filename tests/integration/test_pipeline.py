@@ -25,7 +25,6 @@ circuits = ["bell", "ghz3"]
 def run_in(tmp_path: Path, name: str, config: Path) -> pd.DataFrame:
     """Run the pipeline into tmp_path/name and return its results table."""
     cli.RUNS_DIR = tmp_path / name / "runs"
-    cli.FIGURES_DIR = tmp_path / name / "figures"
     run_id = cli.run(config)
     return store.read_results(cli.RUNS_DIR / run_id)
 
@@ -39,9 +38,9 @@ def config(tmp_path: Path) -> Path:
 
 @pytest.fixture(autouse=True)
 def restore_dirs():
-    runs, figures = cli.RUNS_DIR, cli.FIGURES_DIR
+    runs = cli.RUNS_DIR
     yield
-    cli.RUNS_DIR, cli.FIGURES_DIR = runs, figures
+    cli.RUNS_DIR = runs
 
 
 def test_full_run_schema_and_rows(tmp_path: Path, config: Path) -> None:
@@ -75,9 +74,11 @@ def test_run_folder_is_complete(tmp_path: Path, config: Path) -> None:
         assert (run_dir / name).is_file()
     for circuit in ("bell", "ghz3"):
         assert (run_dir / "counts" / f"{circuit}.npz").is_file()
-    figures = tmp_path / "a" / "figures" / run_dir.name
+    figures = run_dir / "figures"
     assert len(list((figures / "titled").glob("*.pdf"))) == 5
     assert len(list((figures / "untitled").glob("*.png"))) == 5
+    assert (figures / "tables" / "f4_mutant_classes.csv").is_file()
+    assert not (tmp_path / "a" / "figures").exists()
 
 
 def test_rerun_gives_identical_results(tmp_path: Path, config: Path) -> None:

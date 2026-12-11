@@ -156,8 +156,8 @@ def _make_run(root: Path, run_id: str = "r1") -> None:
 
 def test_save_all_writes_every_file(tmp_path: Path) -> None:
     _make_run(tmp_path)
-    figures.save_all("r1", runs_dir=tmp_path / "data", figures_dir=tmp_path / "fig")
-    out = tmp_path / "fig" / "r1"
+    figures.save_all("r1", runs_dir=tmp_path / "data")
+    out = tmp_path / "data" / "r1" / "figures"
     for sub in ("titled", "untitled"):
         assert len(list((out / sub).glob("*.pdf"))) == 5
         pngs = list((out / sub).glob("*.png"))
@@ -173,8 +173,8 @@ def test_save_all_writes_every_file(tmp_path: Path) -> None:
 
 def test_save_all_writes_f4_tables(tmp_path: Path) -> None:
     _make_run(tmp_path)
-    figures.save_all("r1", runs_dir=tmp_path / "data", figures_dir=tmp_path / "fig")
-    tables = tmp_path / "fig" / "r1" / "tables"
+    figures.save_all("r1", runs_dir=tmp_path / "data")
+    tables = tmp_path / "data" / "r1" / "figures" / "tables"
     csv = pd.read_csv(tables / "f4_mutant_classes.csv", index_col="circuit")
     pd.testing.assert_frame_equal(csv, mutant_count_table(RESULTS), check_names=False)
     tex = (tables / "f4_mutant_classes.tex").read_text()
@@ -183,6 +183,15 @@ def test_save_all_writes_f4_tables(tmp_path: Path) -> None:
 
 def test_save_all_refuses_an_existing_folder(tmp_path: Path) -> None:
     _make_run(tmp_path)
-    (tmp_path / "fig" / "r1").mkdir(parents=True)
+    (tmp_path / "data" / "r1" / "figures").mkdir()
     with pytest.raises(FileExistsError):
-        figures.save_all("r1", runs_dir=tmp_path / "data", figures_dir=tmp_path / "fig")
+        figures.save_all("r1", runs_dir=tmp_path / "data")
+
+
+def test_save_all_works_when_only_figures_is_absent(tmp_path: Path) -> None:
+    _make_run(tmp_path)
+    (tmp_path / "data" / "r1" / "counts").mkdir()
+    figures.save_all("r1", runs_dir=tmp_path / "data")
+    run = tmp_path / "data" / "r1"
+    assert (run / "figures" / "titled").is_dir() and (run / "counts").is_dir()
+    assert not (tmp_path / "figures").exists()
