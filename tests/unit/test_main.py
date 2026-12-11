@@ -177,6 +177,26 @@ def test_default_runs_dir_is_inside_the_project() -> None:
     assert (cli.PROJECT_ROOT / "pyproject.toml").is_file()
 
 
+def test_find_project_root_walks_up_to_pyproject(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text("")
+    module = tmp_path / "src" / "pkg" / "mod.py"
+    module.parent.mkdir(parents=True)
+    assert cli.find_project_root(module) == tmp_path.resolve()
+
+
+def test_find_project_root_falls_back_to_cwd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    module = tmp_path / "site" / "pkg" / "mod.py"
+    module.parent.mkdir(parents=True)
+    if any((p / "pyproject.toml").is_file() for p in module.resolve().parents):
+        pytest.skip("an ancestor of tmp_path holds pyproject.toml")
+    assert cli.find_project_root(module) == work.resolve()
+
+
 def test_analyse_passes_only_the_runs_dir(monkeypatch: pytest.MonkeyPatch,
                                           tmp_path: Path) -> None:
     seen: dict = {}

@@ -22,9 +22,16 @@ if TYPE_CHECKING:
     from qmutation.mutants import Mutant
     from qmutation.sampler import SampleResult
 
-# Anchor to the project, not to the current directory. A relative path would send
-# the output to wherever the command was started.
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+def find_project_root(start: Path) -> Path:
+    """Return the nearest folder above start holding pyproject.toml, else the cwd."""
+    for folder in start.resolve().parents:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    return Path.cwd()
+
+
+PROJECT_ROOT = find_project_root(Path(__file__))
 RUNS_DIR = PROJECT_ROOT / "data" / "runs"
 BASES: tuple[Basis, ...] = ("Z", "X", "Y")
 RUN_STAGES = ["mutants", "classifier", "predictor", "sampler", "seeding", "analysis",
