@@ -115,7 +115,7 @@ def fake_stages(calls: list[str]) -> dict[str, ModuleType]:
             grid=grid, kill_rate=np.linspace(0, 1, len(grid)), n_star=int(grid[-1]),
             censor="none", counts=np.zeros((len(grid), 2, runs, len(p)), np.uint32))
 
-    def save_all(run_id: str) -> None:
+    def save_all(run_id: str, **_: object) -> None:
         calls.append(f"save_all {run_id}")
 
     def make(name: str, **attrs: object) -> ModuleType:
