@@ -1,0 +1,10 @@
+# Settings for one run. Every key is required.
+master_seed = 435
+tol = 1e-9          # Delta at or below this counts as zero
+alpha = 0.05        # chi-square test level
+power = 0.95        # target power and target kill rate
+runs = 200          # seeded repeats per shot count
+grid_lo = 10        # smallest shot count
+grid_hi = 10000     # largest shot count
+grid_per_decade = 10
+circuits = ["bell", "ghz3", "qft3", "grover2", "dj3", "adder2", "teleport"]

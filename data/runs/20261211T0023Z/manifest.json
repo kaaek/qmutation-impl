@@ -1,0 +1,32 @@
+{
+  "python": "3.12.15",
+  "packages": {
+    "pennylane": "0.45.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2"
+  },
+  "git_commit": "e98a3d1cc23df02f1e4ddd70a944c5e0778f4784",
+  "started": "2026-12-11T00:23:14.255495+00:00",
+  "ended": "2026-12-11T00:23:54.590895+00:00",
+  "config": {
+    "master_seed": 435,
+    "tol": 1e-09,
+    "alpha": 0.05,
+    "power": 0.95,
+    "runs": 200,
+    "grid_lo": 10,
+    "grid_hi": 10000,
+    "grid_per_decade": 10,
+    "circuits": [
+      "bell",
+      "ghz3",
+      "qft3",
+      "grover2",
+      "dj3",
+      "adder2",
+      "teleport"
+    ]
+  }
+}
