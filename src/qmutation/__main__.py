@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from qmutation.sampler import SampleResult
 
 RUNS_DIR = Path("data/runs")
+FIGURES_DIR = Path("figures")
 BASES: tuple[Basis, ...] = ("Z", "X", "Y")
 RUN_STAGES = ["mutants", "classifier", "predictor", "sampler", "seeding", "analysis",
               "figures"]
@@ -104,7 +105,7 @@ def analyse(run_id: str, stages: dict[str, ModuleType] | None = None) -> None:
     stages = stages or load_stages(ANALYSE_STAGES)
     results = store.read_results(RUNS_DIR / run_id)
     print(stages["analysis"].mutant_count_table(results).to_string())
-    stages["figures"].save_all(run_id)
+    stages["figures"].save_all(run_id, runs_dir=RUNS_DIR, figures_dir=FIGURES_DIR)
 
 
 def _run_circuit(name: str, run_id: str, config: Config, stages: dict[str, ModuleType],
