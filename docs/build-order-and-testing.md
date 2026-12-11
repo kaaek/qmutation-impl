@@ -9,7 +9,7 @@ We build the classifier first. It needs no sampling and it gives the mutant-coun
 | 0 | `pyproject.toml`, lock file, empty package, test runner | `pytest` runs and finds no tests |
 | 1 | `circuits`, `simulate`, `benchmarks` | Bell gives p and q of the design in Z, X and Y; the basis-change tests pass |
 | 2 | `mutants` | Bell yields Mutants A and B with the expected ids; all seven circuits give unique mutant ids |
-| 3 | `classifier`, `self_check`, `mutant_count_table` | Bell A is Z-blind, Bell B is Z-killable; the self-check passes on all seven circuits; the count table prints |
+| 3 | `classifier`, `self_check`, `label_count_table` (the `mutant_count_table` of step 7 reads the stored labels) | Bell A is Z-blind, Bell B is Z-killable; the self-check passes on all seven circuits; the count table prints |
 | 4 | `predictor` | λ\* matches the three known values; Bell n̂ values match the design |
 | 5 | `sampler`, `seeding` | Same seed gives the same counts; the Bell run gives n\* near the design values |
 | 6 | `store`, `config`, `__main__` | A full Bell run writes a valid results CSV |
