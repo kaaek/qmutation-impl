@@ -47,9 +47,9 @@ def list_benchmarks() -> list[str]: ...
 def get_benchmark(name: str) -> Circuit: ...
 ```
 
-Each circuit starts from the all-zero state, so some of them first apply X gates to prepare an input. `qft3` acts on |100⟩. `adder2` adds 3 and 1 modulo 4 on wires 0 to 3, with wire 4 as the carry ancilla. `grover2` marks 11 and does one round. `dj3` uses the balanced oracle x0 XOR x1 and an ancilla on wire 2. `teleport` sends the state H then T from wire 0 to wire 2.
+Each circuit starts from the all-zero state, so some of them first apply X gates to prepare an input. `qft3` acts on |100⟩. `adder2` adds 3 and 1 modulo 4 on wires 0 to 3, with wire 4 as the carry ancilla. `grover2` marks 11 and does one round. `dj3` uses the balanced oracle x0 XOR x1 and an ancilla on wire 2. `teleport` sends the state H then T from wire 0 to wire 2. `bell_phase` is Bell plus Rz(π/2) on wire 1. `cluster4` is H on every wire and CZ along the chain 0-1-2-3. `ghz4_phase` is GHZ-4 plus Rz(π/2) on wire 3. These three have mixed-basis-only mutants.
 
-Names: `bell`, `ghz3`, `qft3`, `grover2`, `dj3`, `adder2`, `teleport`. Teleportation uses deferred measurement, so it has no mid-circuit measurement. Each circuit has at most five qubits. An unknown name raises `KeyError`. `get_benchmark("bell")` returns `[H(0), CNOT(0,1)]` on 2 qubits.
+Names: `bell`, `ghz3`, `qft3`, `grover2`, `dj3`, `adder2`, `teleport`, `bell_phase`, `cluster4`, `ghz4_phase`. Teleportation uses deferred measurement, so it has no mid-circuit measurement. Each circuit has at most five qubits. An unknown name raises `KeyError`. `get_benchmark("bell")` returns `[H(0), CNOT(0,1)]` on 2 qubits.
 
 ## `mutants.py` (part 2)
 

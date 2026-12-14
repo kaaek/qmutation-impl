@@ -16,7 +16,7 @@ qmutation-impl/
 │       ├── seeding.py        stable seeds for every random draw
 │       ├── circuits.py       Gate and Circuit types, build a PennyLane circuit
 │       ├── simulate.py       the only place that calls PennyLane
-│       ├── benchmarks.py     part 1: the seven circuits
+│       ├── benchmarks.py     part 1: the ten circuits
 │       ├── mutants.py        part 2: the mutant generator
 │       ├── classifier.py     part 3: labels and self-check
 │       ├── predictor.py      part 4: Δ, ν, λ*, n̂

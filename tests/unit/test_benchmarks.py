@@ -3,9 +3,11 @@ import pytest
 
 from qmutation.benchmarks import get_benchmark, list_benchmarks
 from qmutation.circuits import Circuit, Gate
+from qmutation.classifier import Label, classify
+from qmutation.mutants import generate_mutants
 from qmutation.simulate import probabilities
 
-NAMES = ["bell", "ghz3", "qft3", "grover2", "dj3", "adder2", "teleport"]
+NAMES = ["bell", "ghz3", "qft3", "grover2", "dj3", "adder2", "teleport", "bell_phase", "cluster4", "ghz4_phase"]
 
 
 def test_list_benchmarks() -> None:
@@ -76,3 +78,12 @@ def test_teleport_moves_the_state_to_wire_two() -> None:
         np.testing.assert_allclose(
             wire2, probabilities(ref, basis), atol=1e-12  # type: ignore[arg-type]
         )
+
+
+def test_bell_phase_flip_angle_is_mixed_basis_only() -> None:
+    original = get_benchmark("bell_phase")
+    mutants = {m.mutant_id: m for m in generate_mutants(original)}
+    result = classify(original, mutants["bell_phase/flip_angle/g3"].circuit)
+    assert result.label is Label.MIXED_ONLY
+    assert all(d <= 1e-9 for d in result.delta.values())
+    assert result.infidelity > 0.99
