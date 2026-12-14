@@ -7,4 +7,4 @@ runs = 200          # seeded repeats per shot count
 grid_lo = 10        # smallest shot count
 grid_hi = 10000     # largest shot count
 grid_per_decade = 10
-circuits = ["bell", "ghz3", "qft3", "grover2", "dj3", "adder2", "teleport"]
+circuits = ["bell", "ghz3", "qft3", "grover2", "dj3", "adder2", "teleport", "bell_phase", "cluster4", "ghz4_phase"]

@@ -1,6 +1,6 @@
 # Documentation
 
-We study one question about single-gate mutants of seven small benchmark circuits. Can we predict the shots a mutant needs from the exact output distributions of the original circuit and the mutant? We simulate every circuit with PennyLane. We classify each mutant exactly, predict its shot count, and check the prediction against seeded sampling. This folder describes the code we will write. No code exists yet.
+We study one question about single-gate mutants of ten small benchmark circuits. Can we predict the shots a mutant needs from the exact output distributions of the original circuit and the mutant? We simulate every circuit with PennyLane. We classify each mutant exactly, predict its shot count, and check the prediction against seeded sampling. This folder describes the code we will write. No code exists yet.
 
 This is the EECE 435 study "Which Quantum Bugs Do Measured Counts Catch, in Which Bases and with How Many Shots?". The scope is final. Q2 is the only research question. Q1's exact classifier is part of the method, and it gives one descriptive mutant-count table.
 

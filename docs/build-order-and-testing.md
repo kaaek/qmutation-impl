@@ -8,13 +8,13 @@ We build the classifier first. It needs no sampling and it gives the mutant-coun
 |---|---|---|
 | 0 | `pyproject.toml`, lock file, empty package, test runner | `pytest` runs and finds no tests |
 | 1 | `circuits`, `simulate`, `benchmarks` | Bell gives p and q of the design in Z, X and Y; the basis-change tests pass |
-| 2 | `mutants` | Bell yields Mutants A and B with the expected ids; all seven circuits give unique mutant ids |
-| 3 | `classifier`, `self_check`, `label_count_table` (the `mutant_count_table` of step 7 reads the stored labels) | Bell A is Z-blind, Bell B is Z-killable; the self-check passes on all seven circuits; the count table prints |
+| 2 | `mutants` | Bell yields Mutants A and B with the expected ids; all ten circuits give unique mutant ids |
+| 3 | `classifier`, `self_check`, `label_count_table` (the `mutant_count_table` of step 7 reads the stored labels) | Bell A is Z-blind, Bell B is Z-killable; the self-check passes on all ten circuits; the count table prints |
 | 4 | `predictor` | λ\* matches the three known values; Bell n̂ values match the design |
 | 5 | `sampler`, `seeding` | Same seed gives the same counts; the Bell run gives n\* near the design values |
 | 6 | `store`, `config`, `__main__` | A full Bell run writes a valid results CSV |
 | 7 | `analysis`, `figures` | The budget table for Bell matches the design; all five figures render and `save_all` writes every file |
-| 8 | Full run on all seven circuits | The self-check passes and the run folder is complete |
+| 8 | Full run on all ten circuits | The self-check passes and the run folder is complete |
 
 Step 3 gives the first result, the mutant-count table. Steps 4 to 7 give the Q2 result.
 
@@ -29,7 +29,7 @@ Step 3 gives the first result, the mutant-count table. Steps 4 to 7 give the Q2 
 - **λ\*.** 12.99 for ν = 1, 17.17 for ν = 3 and 21.84 for ν = 7, to two decimals.
 - **Equivalence.** A mutant that differs only by a global phase is labelled equivalent. We build one with `Rz(π)` in place of `Z` on an uncontrolled wire.
 - **Zero test.** Δ of 1e-10 counts as zero. Δ of 1e-8 does not.
-- **Mixed-basis-only.** We test the label rule with stubbed distributions and states: Δ = 0 in Z, X and Y, fidelity below 1. The label must be `mixed_basis_only`. We also look for a real circuit pair with this property among the benchmark mutants.
+- **Mixed-basis-only.** We test the label rule with stubbed distributions and states: Δ = 0 in Z, X and Y, fidelity below 1. The label must be `mixed_basis_only`. A real pair exists: `bell_phase/flip_angle/g3` is labelled `mixed_basis_only`, and a test checks it. The seven older benchmarks have no such mutant.
 - **Sampler.** The same seed gives identical counts. Different cell seeds give different counts. With p = q the kill rate is near α.
 - **Store.** A written results table reads back unchanged. A missing column raises `ValueError`. An existing run folder raises `FileExistsError`.
 
@@ -75,7 +75,7 @@ We run these on a small results table built from the Bell mutants. They check fi
 
 ### Self-check
 
-The self-check runs on every full run, and also in the tests for all seven circuits. It fails the run if any of the following holds:
+The self-check runs on every full run, and also in the tests for all ten circuits. It fails the run if any of the following holds:
 
 - An equivalent mutant has Δ above 1e-9 in some basis.
 - A non-equivalent mutant has Δ ≤ 1e-9 in all three bases and is not labelled `mixed_basis_only`.

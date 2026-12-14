@@ -1,4 +1,4 @@
-"""The seven benchmark circuits, as gate lists on the all-zero input."""
+"""The ten benchmark circuits, as gate lists on the all-zero input."""
 
 import math
 
@@ -98,6 +98,29 @@ def _teleport() -> Circuit:
     return Circuit("teleport", 3, gates)
 
 
+def _bell_phase() -> Circuit:
+    """Bell pair with Rz(pi/2) on wire 1. The output is (|00> + i|11>)/sqrt2 up to global phase."""
+    return Circuit("bell_phase", 2, (_g("H", 0), _g("CNOT", 0, 1), _g("Rz", 1, params=(math.pi / 2,))))
+
+
+def _cluster4() -> Circuit:
+    """Linear 4-qubit cluster state: H on every wire, then CZ along the chain."""
+    gates = tuple(_g("H", w) for w in range(4)) + (_g("CZ", 0, 1), _g("CZ", 1, 2), _g("CZ", 2, 3))
+    return Circuit("cluster4", 4, gates)
+
+
+def _ghz4_phase() -> Circuit:
+    """GHZ-4 with Rz(pi/2) on wire 3."""
+    gates = (
+        _g("H", 0),
+        _g("CNOT", 0, 1),
+        _g("CNOT", 1, 2),
+        _g("CNOT", 2, 3),
+        _g("Rz", 3, params=(math.pi / 2,)),
+    )
+    return Circuit("ghz4_phase", 4, gates)
+
+
 _BUILDERS = {
     "bell": _bell,
     "ghz3": _ghz3,
@@ -106,6 +129,9 @@ _BUILDERS = {
     "dj3": _dj3,
     "adder2": _adder2,
     "teleport": _teleport,
+    "bell_phase": _bell_phase,
+    "cluster4": _cluster4,
+    "ghz4_phase": _ghz4_phase,
 }
 
 

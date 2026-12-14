@@ -1,6 +1,6 @@
 # Architecture
 
-We run one pipeline on a laptop. It reads seven benchmark circuits and makes all their single-gate mutants. It classifies each mutant exactly with PennyLane, predicts the shots it needs, and checks the prediction by seeded sampling. It writes a results store, tables and figures.
+We run one pipeline on a laptop. It reads ten benchmark circuits and makes all their single-gate mutants. It classifies each mutant exactly with PennyLane, predicts the shots it needs, and checks the prediction by seeded sampling. It writes a results store, tables and figures.
 
 ## Level 1: context
 
@@ -24,7 +24,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  B["1 Benchmarks: 7 circuits as gate lists"] --> M["2 Mutant generator"]
+  B["1 Benchmarks: 10 circuits as gate lists"] --> M["2 Mutant generator"]
   M --> C["3 Exact classifier"]
   C --> P["4 Shots predictor"]
   C --> S["5 Sampler: 200 seeded runs per point"]
@@ -38,7 +38,7 @@ flowchart LR
 
 | Part | Job | Module |
 |---|---|---|
-| 1 Benchmarks | Bell, GHZ-3, QFT-3, Grover-2, Deutsch–Jozsa-3, 2-bit adder, teleportation (deferred measurement). Input is the all-zero state. | `benchmarks` |
+| 1 Benchmarks | Bell, GHZ-3, QFT-3, Grover-2, Deutsch–Jozsa-3, 2-bit adder, teleportation (deferred measurement), and three mixed-basis circuits: Bell with a phase, a 4-qubit cluster state and GHZ-4 with a phase. Input is the all-zero state. | `benchmarks` |
 | 2 Mutant generator | One-gate edits: add, delete, replace, plus phase edits (insert S, T or Z; flip or shift an Rz angle). | `mutants` |
 | 3 Exact classifier | Computes p and q in Z, X, Y and the two state vectors. Labels each mutant. | `classifier` |
 | 4 Shots predictor | Computes n̂ = λ\*(ν) / Δ(p, q). | `predictor` |
@@ -126,7 +126,7 @@ A basis kills a mutant at a budget when n̂ is at most the budget. For Bell, 2^(
 | X | 0 of 2 | 2 of 2 | 2 of 2 | 2 of 2 |
 | Y | 0 of 2 | 2 of 2 | 2 of 2 | 2 of 2 |
 
-With two mutants this only shows the layout. The real table uses all mutants of all seven circuits.
+With two mutants this only shows the layout. The real table uses all mutants of all ten circuits.
 
 ## Design choices that bind the code
 

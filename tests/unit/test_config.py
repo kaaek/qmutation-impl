@@ -27,7 +27,7 @@ def write(tmp_path: Path, text: str) -> Path:
 def test_default_config_loads() -> None:
     config = load_config(DEFAULT)
     assert config.runs == 200
-    assert len(config.circuits) == 7
+    assert len(config.circuits) == 10
 
 
 def test_values(tmp_path: Path) -> None:
