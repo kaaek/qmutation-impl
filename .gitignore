@@ -19,3 +19,5 @@ data/runs/**/counts/
 
 # Figures are rebuilt from data/runs/. This also covers data/runs/<run_id>/figures/.
 figures/
+# The report and slide assets of a run are kept, figures included.
+!data/runs/*/report_assets/figures/
