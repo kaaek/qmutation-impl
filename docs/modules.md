@@ -287,7 +287,7 @@ It writes `<runs_dir>/<run_id>/report_assets/` from the stored run only: `result
 - `figures/`: F1 at 7.0 in and F2 to F6 at the 3.5 in column width, 8 pt text, as PDF and PNG.
 - `slides/`: the six figures at 16:9 with 14 pt text.
 - `tables/`: Table II (n\*/n̂ by regime, all settings pooled), Table III (classes per circuit, best mixed and best same-letter setting), Table IV (Δ and n̂ of the bell-phase pair in each setting), Table V (budget table with Z, X, Y and Mixed rows), the shot cost table and the false-kill table, as LaTeX and CSV, plus the F6 data.
-- `numbers.csv`: key numbers of the run with their meaning.
+- `numbers.csv`: key numbers of the run with their meaning. `numbers` gives the study counts and `text_numbers` gives the other numbers the report text quotes: shares, operator counts, the X and Y split of the Z-blind mutants, the budget shares, the cluster4 Pauli and S or T split, and the numbers of Bell mutant A.
 - `CONTENTS.md`: what each file shows.
 
 ## Orchestration

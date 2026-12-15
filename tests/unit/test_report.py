@@ -126,3 +126,9 @@ def test_names() -> None:
     assert report.short_name("ghz4_phase") == "ghz4-phase"
     assert report.long_name("cluster4", 4) == "Cluster state (4 qubits)"
     assert report.tex("Deutsch–Jozsa 5%") == "Deutsch--Jozsa 5\\%"
+
+
+def test_text_numbers_come_from_the_run(assets: Path) -> None:
+    numbers = pd.read_csv(assets / "numbers.csv").set_index("id")["value"]
+    assert int(numbers["z_miss"]) == int(numbers["non_equivalent"]) - int(numbers["class[z_killable]"])
+    assert "budget_share[Mixed,100]" in numbers.index and "cost_zxy[100]" in numbers.index
