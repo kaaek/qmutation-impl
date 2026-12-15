@@ -23,7 +23,8 @@ qmutation-impl/
 │       ├── sampler.py        part 5: seeded chi-square runs, n*
 │       ├── store.py          read and write the results CSV and raw counts
 │       ├── analysis.py       part 6: tables and statistics
-│       └── figures.py        the five figures F1 to F5 and save_all
+│       ├── figures.py        the six figures F1 to F6 and save_all
+│       └── report.py         report and slide tables, figures and key numbers
 ├── tests/
 │   ├── unit/                 one test file per module
 │   ├── golden/               Bell mutants A and B, fixed expected numbers
@@ -32,12 +33,13 @@ qmutation-impl/
 │   └── default.toml          shot grid, runs, α, tolerance, master seed
 ├── data/
 │   └── runs/<run_id>/        one folder per run
-│       ├── results.csv, kill_rates.csv, config.toml, manifest.json
-│       ├── counts/           raw counts
-│       └── figures/
-│           ├── titled/       F1 to F5 as PDF and PNG, with the in-figure title
-│           ├── untitled/     the same files without the title
-│           └── tables/       F4 data as CSV and LaTeX table
+│       ├── results.csv, kill_rates.csv.gz, config.toml, manifest.json
+│       ├── counts/           raw counts of the Z, X and Y settings
+│       ├── figures/
+│       │   ├── titled/       F1 to F6 as PDF and PNG, with the in-figure title
+│       │   ├── untitled/     the same files without the title
+│       │   └── tables/       F4 data as CSV and LaTeX table
+│       └── report_assets/    figures/, slides/, tables/, numbers.csv
 ├── scripts/                  thin wrappers: run the study, rebuild the tables
 └── docs/                     this documentation
 ```
@@ -49,7 +51,7 @@ qmutation-impl/
 | `tests/golden/` | Tests with the Bell numbers from the design. |
 | `tests/integration/` | Whole-pipeline tests on two small circuits. |
 | `configs/` | Settings files in TOML. A run copies its config into its run folder. |
-| `data/runs/` | Everything a run writes, in one folder per run. The `figures/` subfolder has `titled/` and `untitled/` with five figures each, as PDF and PNG (300 dpi), and `tables/` with the F4 data. Git ignores the raw counts and the figures. We commit the CSVs of the final run. The path is fixed to the project, so the current directory does not change it. |
+| `data/runs/` | Everything a run writes, in one folder per run. The `figures/` subfolder has `titled/` and `untitled/` with six figures each, as PDF and PNG (300 dpi), and `tables/` with the F4 data. The `report_assets/` subfolder has the report and slide versions. Git ignores the raw counts and `figures/`. We commit the CSVs and `report_assets/` of the final run. The path is fixed to the project, so the current directory does not change it. |
 | `scripts/` | Short entry points. They hold no logic. |
 | `docs/` | The documents in this folder. |
 
