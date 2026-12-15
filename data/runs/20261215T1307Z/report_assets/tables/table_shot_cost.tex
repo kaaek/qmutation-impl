@@ -1,0 +1,19 @@
+\resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & & \multicolumn{4}{c}{Total shots, for a budget per setting of} \\
+\cmidrule(l){4-7}
+Circuit & $n$ & $3^n$ & $2^{n+1}$ & 100 & $10^4$ & $10^5$ \\
+\midrule
+2-bit adder (5 qubits) & 5 & 243 & 15{,}552 & 24{,}300 & 2{,}430{,}000 & 24{,}300{,}000 \\
+Bell state (2 qubits) & 2 & 9 & 72 & 900 & 90{,}000 & 900{,}000 \\
+Bell state with $R_z(\pi/2)$ phase (2 qubits) & 2 & 9 & 72 & 900 & 90{,}000 & 900{,}000 \\
+Cluster state (4 qubits) & 4 & 81 & 2{,}592 & 8{,}100 & 810{,}000 & 8{,}100{,}000 \\
+Deutsch--Jozsa (3 qubits) & 3 & 27 & 432 & 2{,}700 & 270{,}000 & 2{,}700{,}000 \\
+GHZ state (3 qubits) & 3 & 27 & 432 & 2{,}700 & 270{,}000 & 2{,}700{,}000 \\
+GHZ state with $R_z(\pi/2)$ phase (4 qubits) & 4 & 81 & 2{,}592 & 8{,}100 & 810{,}000 & 8{,}100{,}000 \\
+Grover search (2 qubits) & 2 & 9 & 72 & 900 & 90{,}000 & 900{,}000 \\
+Quantum Fourier transform (3 qubits) & 3 & 27 & 432 & 2{,}700 & 270{,}000 & 2{,}700{,}000 \\
+State teleportation (3 qubits) & 3 & 27 & 432 & 2{,}700 & 270{,}000 & 2{,}700{,}000 \\
+\bottomrule
+\end{tabular}}

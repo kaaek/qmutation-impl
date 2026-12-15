@@ -1,0 +1,19 @@
+\resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrllr}
+\toprule
+Circuit & Equiv. & Z-killable & Z-blind & \shortstack{Mixed-\\basis-only} & \shortstack{Best mixed setting\\(caught / mixed-only)} & \shortstack{Best same-letter\\setting (killable)} & Total \\
+\midrule
+2-bit adder (5 qubits) & 123 & 142 & 0 & 0 & -- & ZZZZZ (142) & 265 \\
+Bell state (2 qubits) & 10 & 22 & 12 & 0 & -- & YY (32) & 44 \\
+Bell state with $R_z(\pi/2)$ phase (2 qubits) & 10 & 28 & 13 & 9 & XY (9/9) & ZZ (28) & 60 \\
+Cluster state (4 qubits) & 43 & 52 & 31 & 95 & YXXY (86/95) & XXXX (59) & 221 \\
+Deutsch--Jozsa (3 qubits) & 52 & 133 & 13 & 0 & -- & ZZZ (133) & 198 \\
+GHZ state (3 qubits) & 19 & 43 & 21 & 0 & -- & XXX (49) & 83 \\
+GHZ state with $R_z(\pi/2)$ phase (4 qubits) & 31 & 82 & 31 & 18 & XXXY (18/18) & ZZZZ (82) & 162 \\
+Grover search (2 qubits) & 28 & 184 & 0 & 0 & -- & ZZ (184) & 212 \\
+Quantum Fourier transform (3 qubits) & 59 & 43 & 86 & 0 & -- & XXX (129) & 188 \\
+State teleportation (3 qubits) & 29 & 47 & 118 & 0 & -- & XXX (161) & 194 \\
+\midrule
+\textbf{Total} & \textbf{404} & \textbf{776} & \textbf{325} & \textbf{122} & -- & -- & \textbf{1627} \\
+\bottomrule
+\end{tabular}}

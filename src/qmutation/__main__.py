@@ -14,7 +14,7 @@ import pandas as pd
 
 from qmutation import store
 from qmutation.benchmarks import get_benchmark
-from qmutation.circuits import Basis
+from qmutation.circuits import Setting, is_mixed
 from qmutation.config import Config, load_config
 
 if TYPE_CHECKING:
@@ -33,10 +33,9 @@ def find_project_root(start: Path) -> Path:
 
 PROJECT_ROOT = find_project_root(Path(__file__))
 RUNS_DIR = PROJECT_ROOT / "data" / "runs"
-BASES: tuple[Basis, ...] = ("Z", "X", "Y")
 RUN_STAGES = ["mutants", "classifier", "predictor", "sampler", "seeding", "analysis",
-              "figures"]
-ANALYSE_STAGES = ["analysis", "figures"]
+              "figures", "report"]
+ANALYSE_STAGES = ["analysis", "figures", "report"]
 
 
 class StageMissing(RuntimeError):
@@ -95,7 +94,7 @@ def run(config_path: Path) -> str:
     if run_dir.exists():
         raise FileExistsError(f"run folder already exists: {run_dir}")
     rows: list[dict] = []
-    kill_rates: list[dict] = []
+    kill_rates: dict[str, list] = {name: [] for name in store.KILL_RATE_SCHEMA}
     counts: dict[str, dict[str, np.ndarray]] = {}
     for name in config.circuits:
         counts[name] = _run_circuit(name, run_id, config, stages, rows, kill_rates)
@@ -110,16 +109,21 @@ def run(config_path: Path) -> str:
 
 
 def analyse(run_id: str, stages: dict[str, ModuleType] | None = None) -> None:
-    """Print the mutant-count table and save the figures of a stored run."""
+    """Print the mutant-count table and save the figures and report assets of a run."""
     stages = stages or load_stages(ANALYSE_STAGES)
     results = store.read_results(RUNS_DIR / run_id)
     print(stages["analysis"].mutant_count_table(results).to_string())
     stages["figures"].save_all(run_id, runs_dir=RUNS_DIR)
+    stages["report"].save_report_assets(run_id, runs_dir=RUNS_DIR)
 
 
 def _run_circuit(name: str, run_id: str, config: Config, stages: dict[str, ModuleType],
-                 rows: list[dict], kill_rates: list[dict]) -> dict[str, np.ndarray]:
-    """Classify, predict and sample every mutant of one circuit."""
+                 rows: list[dict], kill_rates: dict[str, list]) -> dict[str, np.ndarray]:
+    """Classify, predict and sample every mutant of one circuit in every setting.
+
+    The classifier gives one delta per setting: Z, X and Y, then the mixed settings.
+    We keep the raw counts of the Z, X and Y settings only (see store.write_counts).
+    """
     original = get_benchmark(name)
     mutants = stages["mutants"].generate_mutants(original)
     classifier = stages["classifier"]
@@ -129,25 +133,33 @@ def _run_circuit(name: str, run_id: str, config: Config, stages: dict[str, Modul
                                        config.grid_per_decade)
     counts: dict[str, np.ndarray] = {}
     for mutant, result in zip(mutants, results):
-        for basis in BASES:
-            row = _row(run_id, original.n_qubits, mutant, result, basis)
+        for setting in result.delta:
+            row = _row(run_id, original.n_qubits, mutant, result, setting)
             equivalent = result.label.value == "equivalent"
             if not equivalent:
-                sampled = _predict_and_sample(row, result, basis, grid, config, stages)
+                sampled = _predict_and_sample(row, result, setting, grid, config, stages)
                 if sampled is not None:
-                    counts[row["counts_key"]] = sampled.counts
-                    kill_rates += [
-                        {"circuit": name, "mutant_id": mutant.mutant_id, "basis": basis,
-                         "n": int(n), "kill_rate": float(rate)}
-                        for n, rate in zip(sampled.grid, sampled.kill_rate)
-                    ]
+                    if not is_mixed(setting):
+                        counts[row["counts_key"]] = sampled.counts
+                    size = len(sampled.grid)
+                    kill_rates["circuit"] += [name] * size
+                    kill_rates["mutant_id"] += [mutant.mutant_id] * size
+                    kill_rates["basis"] += [setting] * size
+                    kill_rates["n"] += [int(n) for n in sampled.grid]
+                    kill_rates["kill_rate"] += [float(r) for r in sampled.kill_rate]
             rows.append(row)
+    print(f"{name}: {len(mutants)} mutants in {len(results[0].delta) if results else 0}"
+          " settings", flush=True)
     return counts
 
 
 def _row(run_id: str, n_qubits: int, mutant: "Mutant", result: "Classification",
-         basis: Basis) -> dict:
-    """Start a results row. The prediction and sampling columns stay empty."""
+         basis: Setting) -> dict:
+    """Start a results row. The prediction and sampling columns stay empty.
+
+    The basis column holds the setting key: "Z", "X" or "Y" when every wire uses that
+    letter, else one letter per wire, wire 0 first (for example "XY").
+    """
     return {
         "run_id": run_id, "circuit": mutant.parent, "n_qubits": n_qubits,
         "mutant_id": mutant.mutant_id, "operator": mutant.operator,
@@ -159,7 +171,7 @@ def _row(run_id: str, n_qubits: int, mutant: "Mutant", result: "Classification",
     }
 
 
-def _predict_and_sample(row: dict, result: "Classification", basis: Basis,
+def _predict_and_sample(row: dict, result: "Classification", basis: Setting,
                         grid: np.ndarray, config: Config,
                         stages: dict[str, ModuleType]) -> "SampleResult | None":
     """Fill the prediction and sampling columns. Return the sample, or None."""

@@ -85,5 +85,9 @@ def test_bell_phase_flip_angle_is_mixed_basis_only() -> None:
     mutants = {m.mutant_id: m for m in generate_mutants(original)}
     result = classify(original, mutants["bell_phase/flip_angle/g3"].circuit)
     assert result.label is Label.MIXED_ONLY
-    assert all(d <= 1e-9 for d in result.delta.values())
+    assert all(result.delta[b] <= 1e-9 for b in ("Z", "X", "Y"))
     assert result.infidelity > 0.99
+    # X on wire 0 and Y on wire 1 tells the two orthogonal states apart.
+    assert result.delta["XY"] == pytest.approx(2.0)
+    assert result.delta["YX"] == pytest.approx(2.0)
+    assert {s for s, d in result.delta.items() if d > 1e-9} == {"XY", "YX"}

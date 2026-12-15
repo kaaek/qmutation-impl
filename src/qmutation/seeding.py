@@ -4,11 +4,14 @@ import zlib
 
 import numpy as np
 
-from qmutation.circuits import Basis
+from qmutation.circuits import Setting
 
 
-def seed_for(master_seed: int, mutant_id: str, basis: Basis) -> np.random.SeedSequence:
-    """Return the seed of one (mutant, basis) cell.
+def seed_for(master_seed: int, mutant_id: str, basis: Setting) -> np.random.SeedSequence:
+    """Return the seed of one (mutant, setting) cell.
+
+    `basis` is the setting key: "Z", "X" or "Y" for a same-letter setting, so those
+    seeds do not depend on the qubit count, else one letter per wire.
 
     We hash with zlib.crc32 because Python's hash changes between runs.
     """

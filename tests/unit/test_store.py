@@ -98,6 +98,26 @@ def test_kill_rates_round_trip(tmp_path: Path) -> None:
         store.write_kill_rates(tmp_path / "r1", rows.drop(columns="n"))
 
 
+def test_kill_rates_are_gzipped_and_repeatable(tmp_path: Path) -> None:
+    rows = pd.DataFrame({"circuit": ["bell"] * 2, "mutant_id": ["m"] * 2,
+                         "basis": ["XY", "XY"], "n": [10, 13], "kill_rate": [0.5, 1.0]})
+    for name in ("a", "b"):
+        (tmp_path / name).mkdir()
+        store.write_kill_rates(tmp_path / name, rows)
+    first = (tmp_path / "a" / store.KILL_RATES_FILE).read_bytes()
+    assert first[:2] == b"\x1f\x8b"  # the gzip magic number
+    assert first == (tmp_path / "b" / store.KILL_RATES_FILE).read_bytes()
+    assert not (tmp_path / "a" / "kill_rates.csv").exists()
+
+
+def test_reads_the_plain_kill_rates_of_an_older_run(tmp_path: Path) -> None:
+    rows = pd.DataFrame({"circuit": ["bell"], "mutant_id": ["m"], "basis": ["X"],
+                         "n": [10], "kill_rate": [0.5]})
+    rows.to_csv(tmp_path / "kill_rates.csv", index=False)
+    assert store.kill_rates_path(tmp_path) == tmp_path / "kill_rates.csv"
+    pd.testing.assert_frame_equal(store.read_kill_rates(tmp_path), rows)
+
+
 def test_counts_round_trip(tmp_path: Path) -> None:
     rng = np.random.default_rng(0)
     counts = {

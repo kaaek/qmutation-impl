@@ -1,4 +1,8 @@
-"""Part 6: tables and statistics from the results table. Every function is pure."""
+"""Part 6: tables and statistics from the results table. Every function is pure.
+
+The basis column of the results holds a setting key: "Z", "X" or "Y" when every wire
+uses that letter, else one letter per wire, wire 0 first (for example "XY").
+"""
 
 from collections.abc import Mapping, Sequence
 from typing import Literal
@@ -7,12 +11,16 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
+from qmutation.circuits import BASES, full_setting, is_mixed
+
 LABELS = ("equivalent", "z_killable", "z_blind", "mixed_basis_only")
 REGIMES = ("regular", "sparse", "disjoint")
-BASES = ("Z", "X", "Y")
+MIXED = "Mixed"  # the budget row of the best mixed setting per mutant
+SETTING_ROWS = (*BASES, MIXED)
 BAND = (0.5, 2.0)
 MIN_EXPECTED_COUNT = 5.0
 QUBIT_BUDGET = "2^(n+1)"
+BUDGETS = ("2^(n+1)", "100", "1e4", "1e5")
 
 
 def _require(df: pd.DataFrame, columns: Sequence[str]) -> None:
@@ -95,35 +103,50 @@ def _budget_value(budget: str, n_qubits: int) -> float:
         raise ValueError(f"unknown budget: {budget!r}") from None
 
 
-def budget_sufficiency(
-    results: pd.DataFrame,
-    qubits: Mapping[str, int],
-    budgets: Sequence[str] = ("100", "2^(n+1)", "1e4", "1e5"),
-) -> pd.DataFrame:
-    """Count the killable mutants each basis kills within each budget.
+def _mixed_mask(results: pd.DataFrame) -> pd.Series:
+    """Return True for the rows of a mixed setting."""
+    return results["basis"].map(is_mixed).astype(bool)
 
-    A mutant is killable if n_hat is finite in at least one basis.
-    Returns one row per basis and budget: basis, budget, killed, killable, share.
-    """
-    _require(results, ["circuit", "mutant_id", "basis", "n_hat"])
+
+def _killable_rows(results: pd.DataFrame) -> pd.DataFrame:
+    """Return the rows of mutants with a finite n_hat in at least one setting."""
     table = results.assign(n_hat=_numeric(results["n_hat"]))
     killable = table.groupby(["circuit", "mutant_id"])["n_hat"].transform(
         lambda col: np.isfinite(col).any()
     )
-    table = table[killable.astype(bool)]
+    return table[killable.astype(bool)]
+
+
+def budget_sufficiency(
+    results: pd.DataFrame,
+    qubits: Mapping[str, int],
+    budgets: Sequence[str] = BUDGETS,
+) -> pd.DataFrame:
+    """Count the killable mutants each setting row kills within each budget.
+
+    A budget is a number of shots for each setting. A mutant is killable if n_hat is
+    finite in at least one of the 3^n settings. The rows are Z, X and Y (that letter
+    on every wire) and Mixed: the best of the 3^n - 3 mixed settings, that is the
+    smallest n_hat of each mutant over the mixed settings.
+    Returns one row per setting row and budget: basis, budget, killed, killable, share.
+    """
+    _require(results, ["circuit", "mutant_id", "basis", "n_hat"])
+    table = _killable_rows(results)
     unknown = sorted(set(table["circuit"]) - set(qubits))
     if unknown:
         raise ValueError(f"no qubit count for: {', '.join(unknown)}")
     n_killable = table[["circuit", "mutant_id"]].drop_duplicates().shape[0]
+    mixed = table[_mixed_mask(table)]
+    best_mixed = mixed.groupby(["circuit", "mutant_id"], as_index=False)["n_hat"].min()
     rows = []
-    for basis in BASES:
-        in_basis = table[table["basis"] == basis]
+    for name in SETTING_ROWS:
+        part = best_mixed if name == MIXED else table[table["basis"] == name]
         for budget in budgets:
-            shots = in_basis["circuit"].map(lambda c: _budget_value(budget, qubits[c]))
-            killed = int((in_basis["n_hat"] <= shots).sum())
+            shots = part["circuit"].map(lambda c: _budget_value(budget, qubits[c]))
+            killed = int((part["n_hat"] <= shots).sum())
             rows.append(
                 {
-                    "basis": basis,
+                    "basis": name,
                     "budget": budget,
                     "killed": killed,
                     "killable": n_killable,
@@ -131,6 +154,108 @@ def budget_sufficiency(
                 }
             )
     return pd.DataFrame(rows)
+
+
+def setting_catch_counts(results: pd.DataFrame, circuit: str,
+                         label: str | None = None) -> pd.Series:
+    """Count, for each setting of one circuit, the mutants it can kill (finite n_hat).
+
+    With `label`, count only the mutants of that class. The index is the setting as
+    one letter per wire, in the order of the results table.
+    """
+    _require(results, ["circuit", "mutant_id", "basis", "label", "n_qubits", "n_hat"])
+    part = results[results["circuit"] == circuit]
+    if part.empty:
+        raise ValueError(f"no rows for circuit {circuit!r}")
+    n_qubits = int(part["n_qubits"].iloc[0])
+    caught = part.assign(caught=np.isfinite(_numeric(part["n_hat"])))
+    if label is not None:
+        caught = caught[caught["label"] == label]
+    order = list(dict.fromkeys(part["basis"]))
+    counts = caught.groupby("basis")["caught"].sum().reindex(order, fill_value=0)
+    counts.index = [full_setting(s, n_qubits) for s in counts.index]
+    counts.index.name = "setting"
+    return counts.astype(int)
+
+
+def best_settings(results: pd.DataFrame) -> pd.DataFrame:
+    """Return the best mixed and the best same-letter setting of each circuit.
+
+    best_mixed is the mixed setting that can kill the most mixed-basis-only mutants
+    (finite n_hat). It is empty for a circuit with no such mutant. best_same is the
+    Z, X or Y setting that can kill the most mutants. A tie goes to the setting that
+    comes first: Z, X, Y for the same-letter ones, A to Z for the mixed ones.
+    Settings are written with one letter per wire.
+    """
+    _require(results, ["circuit", "mutant_id", "basis", "label", "n_qubits", "n_hat"])
+    rows = []
+    for circuit in sorted(set(results["circuit"])):
+        part = results[results["circuit"] == circuit]
+        n_qubits = int(part["n_qubits"].iloc[0])
+        n_mixed = part.loc[part["label"] == "mixed_basis_only", "mutant_id"].nunique()
+        mixed_counts = setting_catch_counts(results, circuit, "mixed_basis_only")
+        mixed_counts = mixed_counts[[is_mixed(s) for s in mixed_counts.index]]
+        mixed_counts = mixed_counts.sort_index(kind="stable")
+        same = setting_catch_counts(results, circuit)
+        same = same[[not is_mixed(s) for s in same.index]]
+        same = same.reindex([full_setting(b, n_qubits) for b in BASES]).dropna()
+        row = {"circuit": circuit, "n_qubits": n_qubits, "mixed_only": n_mixed,
+               "best_mixed": None, "best_mixed_caught": 0,
+               "best_same": None, "best_same_killable": 0}
+        if n_mixed and not mixed_counts.empty:
+            row["best_mixed"] = str(mixed_counts.idxmax())
+            row["best_mixed_caught"] = int(mixed_counts.max())
+        if not same.empty:
+            row["best_same"] = str(same.astype(int).idxmax())
+            row["best_same_killable"] = int(same.max())
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("circuit")
+
+
+def best_mixed_setting(results: pd.DataFrame, mutant_id: str) -> str | None:
+    """Return the mixed setting key with the smallest finite n_hat for one mutant.
+
+    A tie goes to the setting that comes first from A to Z. None if no mixed setting
+    has a finite n_hat.
+    """
+    _require(results, ["mutant_id", "basis", "n_hat"])
+    part = results[results["mutant_id"] == mutant_id]
+    part = part[_mixed_mask(part)].assign(n_hat=lambda d: _numeric(d["n_hat"]))
+    part = part[np.isfinite(part["n_hat"])].sort_values(["n_hat", "basis"], kind="stable")
+    return None if part.empty else str(part["basis"].iloc[0])
+
+
+def false_kill_chance(alpha: float, n_tests: int) -> float:
+    """Chance that at least one of n independent tests at level alpha falsely kills."""
+    if not 0 < alpha < 1 or n_tests < 1:
+        raise ValueError("need 0 < alpha < 1 and at least one test")
+    return 1.0 - (1.0 - alpha) ** n_tests
+
+
+def false_kill_table(qubits: Sequence[int], alpha: float) -> pd.DataFrame:
+    """Chance of a false kill of an equivalent mutant when every setting is tested.
+
+    One row for the three same-letter settings, then one per qubit count n with 3^n
+    settings. The chance assumes independent tests and no correction.
+    """
+    rows = [{"settings": "Z, X, Y", "n_qubits": pd.NA, "n_tests": 3,
+             "chance": false_kill_chance(alpha, 3)}]
+    for n in sorted(set(int(q) for q in qubits)):
+        rows.append({"settings": f"all 3^{n}", "n_qubits": n, "n_tests": 3 ** n,
+                     "chance": false_kill_chance(alpha, 3 ** n)})
+    return pd.DataFrame(rows).astype({"n_qubits": "Int64"})
+
+
+def shot_cost_table(qubits: Mapping[str, int],
+                    budgets: Sequence[str] = BUDGETS) -> pd.DataFrame:
+    """Total shots per circuit when each of its 3^n settings gets the budget."""
+    rows = []
+    for circuit, n in sorted(qubits.items()):
+        row = {"circuit": circuit, "n_qubits": int(n), "settings": 3 ** int(n)}
+        for budget in budgets:
+            row[budget] = int(3 ** int(n) * _budget_value(budget, int(n)))
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("circuit")
 
 
 def mutant_count_table(results: pd.DataFrame) -> pd.DataFrame:

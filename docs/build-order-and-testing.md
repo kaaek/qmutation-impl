@@ -13,7 +13,7 @@ We build the classifier first. It needs no sampling and it gives the mutant-coun
 | 4 | `predictor` | λ\* matches the three known values; Bell n̂ values match the design |
 | 5 | `sampler`, `seeding` | Same seed gives the same counts; the Bell run gives n\* near the design values |
 | 6 | `store`, `config`, `__main__` | A full Bell run writes a valid results CSV |
-| 7 | `analysis`, `figures` | The budget table for Bell matches the design; all five figures render and `save_all` writes every file |
+| 7 | `analysis`, `figures`, `report` | The budget table for Bell matches the design; all six figures render; `save_all` and `save_report_assets` write every file |
 | 8 | Full run on all ten circuits | The self-check passes and the run folder is complete |
 
 Step 3 gives the first result, the mutant-count table. Steps 4 to 7 give the Q2 result.
@@ -29,7 +29,8 @@ Step 3 gives the first result, the mutant-count table. Steps 4 to 7 give the Q2 
 - **λ\*.** 12.99 for ν = 1, 17.17 for ν = 3 and 21.84 for ν = 7, to two decimals.
 - **Equivalence.** A mutant that differs only by a global phase is labelled equivalent. We build one with `Rz(π)` in place of `Z` on an uncontrolled wire.
 - **Zero test.** Δ of 1e-10 counts as zero. Δ of 1e-8 does not.
-- **Mixed-basis-only.** We test the label rule with stubbed distributions and states: Δ = 0 in Z, X and Y, fidelity below 1. The label must be `mixed_basis_only`. A real pair exists: `bell_phase/flip_angle/g3` is labelled `mixed_basis_only`, and a test checks it. The seven older benchmarks have no such mutant.
+- **Mixed-basis-only.** We test the label rule with stubbed distributions and states: Δ = 0 in Z, X and Y, Δ > 0 in the mixed setting XY, fidelity below 1. The label must be `mixed_basis_only`. A real pair exists: `bell_phase/flip_angle/g3` is labelled `mixed_basis_only`, and a test checks it. The same test checks that XY gives Δ = 2 on this pair. The seven older benchmarks have no such mutant.
+- **Settings.** A same-letter string such as `XXX` gives the same probabilities as `X`. A per-wire setting changes only its own wire, in wire order. A bad letter or length raises `ValueError`. A hand-built NumPy fixture of bell-phase mutants in all 9 settings checks the analysis, figures and report tables.
 - **Sampler.** The same seed gives identical counts. Different cell seeds give different counts. With p = q the kill rate is near α.
 - **Store.** A written results table reads back unchanged. A missing column raises `ValueError`. An existing run folder raises `FileExistsError`.
 
@@ -59,27 +60,28 @@ The design's n\* values (19, 20, 13, 19) come from one seeded run on an integer 
 
 We run these on a small results table built from the Bell mutants. They check files and labels, not pixels.
 
-- **Renders.** Each of `fig_predicted_vs_measured`, `fig_error_by_regime`, `fig_budget_sufficiency`, `fig_mutant_classes` and `fig_kill_curve` returns a `Figure` with `title=True` and with `title=False`.
+- **Renders.** Each of `fig_predicted_vs_measured`, `fig_error_by_regime`, `fig_budget_sufficiency`, `fig_mutant_classes`, `fig_kill_curve` and `fig_setting_grid` returns a `Figure` with `title=True` and with `title=False`.
 - **Labels.** The axis labels equal the fixed text in [modules.md](modules.md). With `title=True` the title equals the fixed text. With `title=False` there is no title.
 - **Same except the title.** The titled and untitled versions of a figure have the same axes, data and labels.
-- **Files.** After `save_all`, `data/runs/<run_id>/figures/titled/` and `data/runs/<run_id>/figures/untitled/` each hold five PDF files and five PNG files. The PNG files have 300 dpi.
-- **Colours.** The colours of Z, X and Y are the same in every figure.
+- **Files.** After `save_all`, `data/runs/<run_id>/figures/titled/` and `data/runs/<run_id>/figures/untitled/` each hold six PDF files and six PNG files. The PNG files have 300 dpi.
+- **Colours.** The colours of Z, X and Y are the same in every figure. The mixed results are pink, and the pink bars carry the slash hatch.
 - **Jitter.** Two draws of the same figure give the same point positions.
-- **No grids.** `save_all` writes no per-circuit figure.
+- **One grid.** F6 is the only per-circuit figure. It shows the share each setting can kill.
 - **F4 tables.** `save_all` writes the CSV and the LaTeX table, and the CSV counts equal the mutant-count table.
 
 ### Integration tests
 
-- Run the full pipeline on Bell and GHZ-3. The CSV has the schema, three rows per mutant, and no missing n̂ for a killable basis.
+- Run the full pipeline on Bell and GHZ-3. The CSV has the schema, 3^n rows per mutant in the order of `all_settings`, and no missing n̂ for a killable setting. The mixed settings are sampled and have kill rates.
 - Rerun with the same config. The two `results.csv` files agree.
 
 ### Self-check
 
 The self-check runs on every full run, and also in the tests for all ten circuits. It fails the run if any of the following holds:
 
-- An equivalent mutant has Δ above 1e-9 in some basis.
-- A non-equivalent mutant has Δ ≤ 1e-9 in all three bases and is not labelled `mixed_basis_only`.
+- An equivalent mutant has Δ above 1e-9 in some setting.
+- A non-equivalent mutant has Δ ≤ 1e-9 in all 3^n settings.
+- A `mixed_basis_only` mutant has Δ above 1e-9 in Z, X or Y.
 - A distribution has a negative entry or does not sum to 1.
 - The label counts do not add up to the number of mutants.
 
-So every non-equivalent mutant is either killable in Z, X or Y at infinite shots, or it is listed as mixed-basis-only. We report the mixed-basis-only mutants in the count table.
+So every non-equivalent mutant is killable at infinite shots in some setting. A mixed-basis-only mutant is killable only in a mixed setting. We report the mixed-basis-only mutants in the count table.

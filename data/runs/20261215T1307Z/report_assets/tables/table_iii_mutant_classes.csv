@@ -1,0 +1,11 @@
+circuit,equivalent,z_killable,z_blind,mixed_basis_only,mixed_only,best_mixed,best_mixed_caught,best_same,best_same_killable,total
+adder2,123,142,0,0,0,,0,ZZZZZ,142,265
+bell,10,22,12,0,0,,0,YY,32,44
+bell_phase,10,28,13,9,9,XY,9,ZZ,28,60
+cluster4,43,52,31,95,95,YXXY,86,XXXX,59,221
+dj3,52,133,13,0,0,,0,ZZZ,133,198
+ghz3,19,43,21,0,0,,0,XXX,49,83
+ghz4_phase,31,82,31,18,18,XXXY,18,ZZZZ,82,162
+grover2,28,184,0,0,0,,0,ZZ,184,212
+qft3,59,43,86,0,0,,0,XXX,129,188
+teleport,29,47,118,0,0,,0,XXX,161,194

@@ -24,6 +24,10 @@ SCHEMA = ["run_id", "circuit", "n_qubits", "mutant_id", "operator", "family", "b
           "label", "infidelity", "delta", "nu", "n_hat", "regime", "n_star", "censor",
           "kill_rate_at_n_star", "seed_entropy", "counts_key"]
 KILL_RATE_SCHEMA = ["circuit", "mutant_id", "basis", "n", "kill_rate"]
+# Kill rates of all 3^n settings are too large for one plain file, so we gzip them.
+# A run made before the mixed settings has a plain kill_rates.csv; we still read it.
+KILL_RATES_FILE = "kill_rates.csv.gz"
+_OLD_KILL_RATES_FILE = "kill_rates.csv"
 PACKAGES = ["pennylane", "numpy", "scipy", "pandas", "matplotlib"]
 
 
@@ -57,18 +61,34 @@ def read_results(run_dir: Path) -> pd.DataFrame:
 
 
 def write_kill_rates(run_dir: Path, rows: pd.DataFrame) -> None:
-    """Write kill_rates.csv into an existing run folder."""
+    """Write kill_rates.csv.gz into an existing run folder.
+
+    The gzip header holds no time stamp, so the same table gives the same bytes.
+    """
     _check_columns(rows, KILL_RATE_SCHEMA)
-    rows[KILL_RATE_SCHEMA].to_csv(run_dir / "kill_rates.csv", index=False)
+    rows[KILL_RATE_SCHEMA].to_csv(
+        run_dir / KILL_RATES_FILE, index=False, compression={"method": "gzip", "mtime": 0}
+    )
+
+
+def kill_rates_path(run_dir: Path) -> Path:
+    """Return the kill-rate file of a run: kill_rates.csv.gz, or the older kill_rates.csv."""
+    path = run_dir / KILL_RATES_FILE
+    old = run_dir / _OLD_KILL_RATES_FILE
+    return old if not path.exists() and old.exists() else path
 
 
 def read_kill_rates(run_dir: Path) -> pd.DataFrame:
-    """Read kill_rates.csv."""
-    return _read(run_dir / "kill_rates.csv", KILL_RATE_SCHEMA)
+    """Read the kill rates of a run."""
+    return _read(kill_rates_path(run_dir), KILL_RATE_SCHEMA)
 
 
 def write_counts(run_dir: Path, circuit: str, counts: dict[str, np.ndarray]) -> None:
-    """Write counts/<circuit>.npz. Each key is `<mutant_id>|<basis>`."""
+    """Write counts/<circuit>.npz. Each key is `<mutant_id>|<basis>`.
+
+    The run keeps the counts of the Z, X and Y settings only. The counts of all
+    3^n settings would fill several gigabytes; each cell's seed is in results.csv.
+    """
     for key, array in counts.items():
         if array.dtype != np.uint32:
             raise ValueError(f"counts for {key} must be uint32")

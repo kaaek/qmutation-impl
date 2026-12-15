@@ -13,7 +13,7 @@ from qmutation.circuits import Circuit, Gate
 from qmutation.simulate import probabilities
 
 STAGES = ["mutants", "classifier", "predictor", "sampler", "seeding", "analysis",
-          "figures"]
+          "figures", "report"]
 CONFIG = """
 master_seed = 1
 tol = 1e-9
@@ -97,7 +97,7 @@ def fake_stages(calls: list[str]) -> dict[str, ModuleType]:
     ]
 
     def classify(original: Circuit, mutant: Circuit, tol: float) -> SimpleNamespace:
-        bases = ("Z", "X", "Y")
+        bases = ("Z", "X", "Y", "XY")
         p = {b: probabilities(original, b) for b in bases}
         q = {b: probabilities(mutant, b) for b in bases}
         same = mutant == original
@@ -118,6 +118,9 @@ def fake_stages(calls: list[str]) -> dict[str, ModuleType]:
     def save_all(run_id: str, **_: object) -> None:
         calls.append(f"save_all {run_id}")
 
+    def save_report_assets(run_id: str, **_: object) -> None:
+        calls.append(f"save_report_assets {run_id}")
+
     def make(name: str, **attrs: object) -> ModuleType:
         module = ModuleType(f"qmutation.{name}")
         module.__dict__.update(attrs)
@@ -135,6 +138,7 @@ def fake_stages(calls: list[str]) -> dict[str, ModuleType]:
         "analysis": make("analysis", regime=lambda p, q, n: "regular",
                          mutant_count_table=lambda df: pd.DataFrame({"n": [len(df)]})),
         "figures": make("figures", save_all=save_all),
+        "report": make("report", save_report_assets=save_report_assets),
     }
 
 
@@ -153,15 +157,21 @@ def test_run_wires_the_stages_and_stores_results(monkeypatch: pytest.MonkeyPatch
 
     run_dir = tmp_path / "runs" / run_id
     results = store.read_results(run_dir)
-    assert len(results) == 6
-    assert calls.count("sampler") == 2 and calls[-1] == f"save_all {run_id}"
+    # Two mutants in four settings each: Z, X, Y and the mixed setting XY.
+    assert len(results) == 8
+    assert calls.count("sampler") == 3
+    assert calls[-2:] == [f"save_all {run_id}", f"save_report_assets {run_id}"]
     cell = results[(results.mutant_id == "bell/insert/after1-q0/S")
                    & (results.basis == "X")].iloc[0]
     assert cell.n_hat == 25.75 and cell.n_star == 100 and cell.regime == "regular"
     assert cell.seed_entropy == "1,23,1" and cell.censor == "none"
     equivalent = results[results.label == "equivalent"]
     assert equivalent.n_hat.isna().all() and equivalent.n_star.isna().all()
-    assert len(store.read_kill_rates(run_dir)) == 6
+    assert len(store.read_kill_rates(run_dir)) == 9
+    assert (run_dir / store.KILL_RATES_FILE).is_file()
+    mixed = results[(results.mutant_id == "bell/insert/after1-q0/S") & (results.basis == "XY")]
+    assert mixed.iloc[0].n_star == 100 and mixed.iloc[0].seed_entropy == "1,23,2"
+    # Raw counts are kept for the same-letter settings only.
     assert set(store.read_counts(run_dir, "bell")) == {
         "bell/insert/after1-q0/S|X", "bell/insert/after1-q0/S|Y"}
     blind = results[(results.basis == "Z") & (results.label == "z_blind")].iloc[0]

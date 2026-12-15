@@ -40,7 +40,7 @@ flowchart LR
 |---|---|---|
 | 1 Benchmarks | Bell, GHZ-3, QFT-3, Grover-2, Deutsch–Jozsa-3, 2-bit adder, teleportation (deferred measurement), and three mixed-basis circuits: Bell with a phase, a 4-qubit cluster state and GHZ-4 with a phase. Input is the all-zero state. | `benchmarks` |
 | 2 Mutant generator | One-gate edits: add, delete, replace, plus phase edits (insert S, T or Z; flip or shift an Rz angle). | `mutants` |
-| 3 Exact classifier | Computes p and q in Z, X, Y and the two state vectors. Labels each mutant. | `classifier` |
+| 3 Exact classifier | Computes p and q in all 3^n per-wire settings and the two state vectors. Labels each mutant. | `classifier` |
 | 4 Shots predictor | Computes n̂ = λ\*(ν) / Δ(p, q). | `predictor` |
 | 5 Sampler | Draws counts, runs the chi-square test, records n\*. | `sampler` |
 | 6 Analysis | Accuracy of n̂ against n\*, budget sufficiency, the mutant-count table. | `analysis` |
@@ -67,7 +67,7 @@ flowchart TD
   AN --> Q2["Q2: how close is n-hat to n*?"]
 ```
 
-We compute every basis for every non-equivalent mutant. A basis with Δ at or below 10⁻⁹ gets n̂ = never and no sampling. The sampler only validates the predictor.
+We compute every setting for every non-equivalent mutant: each wire in X, Y or Z, so 3^n settings for n qubits. A setting with Δ at or below 10⁻⁹ gets n̂ = never and no sampling. The sampler only validates the predictor.
 
 ## Symbols
 
@@ -77,7 +77,7 @@ We compute every basis for every non-equivalent mutant. A basis with Δ at or be
 | Δ(p, q) | Σ (pᵢ − qᵢ)² / (pᵢ + qᵢ), summed over outcomes with pᵢ + qᵢ > 0. It is 0 when p = q. Its largest value is 2. |
 | ν | Degrees of freedom: the number of outcomes with nonzero probability in p or q, minus one. |
 | λ\*(ν) | The noncentrality for which the chi-square test has power 0.95 at α = 0.05. It depends only on ν. λ\*(1) = 12.99, λ\*(3) = 17.17. |
-| n̂ | Predicted shots per circuit: λ\*(ν) / Δ(p, q). It is "never" when Δ is 0 within 10⁻⁹. |
+| n̂ | Predicted shots per setting: λ\*(ν) / Δ(p, q). It is "never" when Δ is 0 within 10⁻⁹. |
 | n\* | Measured shots: the smallest n on the grid where at least 95% of the 200 runs reject. |
 
 ## What each part takes in and gives out, with the Bell example

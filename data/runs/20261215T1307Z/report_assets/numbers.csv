@@ -1,0 +1,66 @@
+id,value,meaning
+circuits,10,benchmark circuits
+mutants,1627,all mutants
+class[equivalent],404,equivalent mutants (of all mutants)
+class[z_killable],776,z_killable mutants (of all mutants)
+class[z_blind],325,z_blind mutants (of all mutants)
+class[mixed_basis_only],122,mixed_basis_only mutants (of all mutants)
+non_equivalent,1223,mutants that change the state
+cells,116163,rows of results.csv: one per mutant and setting
+settings_total,540,settings summed over circuits (3^n each)
+killable,1223,mutants with a finite n_hat in some setting (of non-equivalent)
+killable_same_letter,1101,"mutants with a finite n_hat in Z, X or Y"
+mixed_caught_any,122,mixed-basis-only mutants that some mixed setting can kill
+best_same[adder2],ZZZZZ 142,"best same-letter setting, mutants it can kill"
+best_same[bell],YY 32,"best same-letter setting, mutants it can kill"
+best_mixed[bell_phase],XY 9/9,"best mixed setting, mixed-only mutants it can kill"
+best_same[bell_phase],ZZ 28,"best same-letter setting, mutants it can kill"
+best_mixed[cluster4],YXXY 86/95,"best mixed setting, mixed-only mutants it can kill"
+best_same[cluster4],XXXX 59,"best same-letter setting, mutants it can kill"
+best_same[dj3],ZZZ 133,"best same-letter setting, mutants it can kill"
+best_same[ghz3],XXX 49,"best same-letter setting, mutants it can kill"
+best_mixed[ghz4_phase],XXXY 18/18,"best mixed setting, mixed-only mutants it can kill"
+best_same[ghz4_phase],ZZZZ 82,"best same-letter setting, mutants it can kill"
+best_same[grover2],ZZ 184,"best same-letter setting, mutants it can kill"
+best_same[qft3],XXX 129,"best same-letter setting, mutants it can kill"
+best_same[teleport],XXX 161,"best same-letter setting, mutants it can kill"
+pairs,39715,cells with a finite n_hat and a sampler result
+pairs[none],32691,none-censored pairs
+pairs[left],7024,left-censored pairs
+pairs[right],0,right-censored pairs
+ratio_median,0.9579,median n*/n_hat over uncensored pairs
+in_band,32339,"uncensored pairs with n*/n_hat in [0.5, 2]"
+in_band_pct,98.9,"share of uncensored pairs in [0.5, 2], percent"
+below_band,352,uncensored pairs below the band
+above_band,0,uncensored pairs above the band
+regime[regular].pairs,670,regular: uncensored pairs
+regime[regular].left,0,regular: left-censored pairs
+regime[regular].median,1.0336,regular: median
+regime[regular].share_in_band,1.0,regular: share_in_band
+regime[regular].spearman,0.6169,regular: spearman
+regime[sparse].pairs,23581,sparse: uncensored pairs
+regime[sparse].left,2469,sparse: left-censored pairs
+regime[sparse].median,0.9769,sparse: median
+regime[sparse].share_in_band,0.9851,sparse: share_in_band
+regime[sparse].spearman,0.8875,sparse: spearman
+regime[disjoint].pairs,8440,disjoint: uncensored pairs
+regime[disjoint].left,4555,disjoint: left-censored pairs
+regime[disjoint].median,0.9339,disjoint: median
+regime[disjoint].share_in_band,1.0,disjoint: share_in_band
+regime[disjoint].spearman,0.9494,disjoint: spearman
+n_hat_median,27.84,"median finite n_hat, all settings"
+n_hat_median[Z],19.49,"median finite n_hat, Z"
+n_hat_median[X],32.76,"median finite n_hat, X"
+n_hat_median[Y],41.76,"median finite n_hat, Y"
+n_hat_median[Mixed],27.84,"median finite n_hat, Mixed"
+best_n_hat_max,366.28,largest best-setting n_hat over killable mutants (shots per setting)
+pair_delta_max_same,0.0,"bell-phase pair: largest delta in Z, X, Y"
+pair_delta_XY,1.999999999999999,bell-phase pair: delta in XY
+mutant_a.best_mixed,XY,Bell mutant A: best mixed setting
+mutant_a.best_mixed.n_hat,25.75,Bell mutant A: n_hat in its best mixed setting
+mutant_a.best_mixed.n_star,20,Bell mutant A: n* in its best mixed setting
+false_kill[3],14.3,"chance in percent that 3 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
+false_kill[9],37.0,"chance in percent that 9 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
+false_kill[27],75.0,"chance in percent that 27 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
+false_kill[81],98.4,"chance in percent that 81 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
+false_kill[243],100.0,"chance in percent that 243 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
