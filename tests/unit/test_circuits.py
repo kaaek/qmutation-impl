@@ -49,3 +49,28 @@ def test_wire_out_of_range() -> None:
 def test_needs_a_qubit() -> None:
     with pytest.raises(ValueError):
         Circuit("c", 0, ())
+
+
+def test_all_settings_counts_and_order() -> None:
+    from qmutation.circuits import all_settings
+
+    for n in range(1, 6):
+        settings = all_settings(n)
+        assert len(settings) == 3**n and len(set(settings)) == 3**n
+        assert settings[:3] == ("Z", "X", "Y")
+        assert list(settings[3:]) == sorted(settings[3:])
+    assert all_settings(2) == ("Z", "X", "Y", "XY", "XZ", "YX", "YZ", "ZX", "ZY")
+    with pytest.raises(ValueError):
+        all_settings(0)
+
+
+def test_setting_key_and_full_setting() -> None:
+    from qmutation.circuits import full_setting, is_mixed, setting_key
+
+    assert setting_key("XXX", 3) == "X" and setting_key("X", 3) == "X"
+    assert setting_key("XYZ", 3) == "XYZ"
+    assert full_setting("Y", 4) == "YYYY" and full_setting("XY", 2) == "XY"
+    assert is_mixed("XY") and not is_mixed("Z") and not is_mixed("ZZ")
+    for bad, n in (("XY", 3), ("XA", 2), ("", 2)):
+        with pytest.raises(ValueError):
+            setting_key(bad, n)

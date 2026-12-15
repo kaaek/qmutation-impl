@@ -1,9 +1,15 @@
-"""Gate and Circuit types. They hold no simulator code."""
+"""Gate and Circuit types and measurement settings. They hold no simulator code."""
 
 from dataclasses import dataclass
+from itertools import product
 from typing import Literal
 
 Basis = Literal["Z", "X", "Y"]
+# The same-letter settings, keyed by one letter: "X" means X on every wire.
+BASES: tuple[Basis, ...] = ("Z", "X", "Y")
+# A setting names one basis letter per wire, wire 0 first: "XYZ" is X on wire 0,
+# Y on wire 1 and Z on wire 2. A same-letter setting is keyed by its one letter.
+Setting = str
 
 # Allowed gates: name -> (number of wires, number of parameters).
 GATE_TABLE: dict[str, tuple[int, int]] = {
@@ -59,3 +65,36 @@ class Circuit:
                     raise ValueError(
                         f"{gate.name} uses wire {wire}, outside 0..{self.n_qubits - 1}"
                     )
+
+
+def setting_key(setting: Setting, n_qubits: int) -> Setting:
+    """Return the key of a setting: one letter if every wire uses it, else the full string.
+
+    Raise ValueError for an unknown letter or a string of the wrong length.
+    """
+    if not setting or any(letter not in BASES for letter in setting):
+        raise ValueError(f"unknown setting: {setting!r}")
+    if len(setting) == 1:
+        return setting
+    if len(setting) != n_qubits:
+        raise ValueError(f"setting {setting!r} has {len(setting)} letters, not {n_qubits}")
+    return setting[0] if len(set(setting)) == 1 else setting
+
+
+def full_setting(setting: Setting, n_qubits: int) -> Setting:
+    """Return the setting as one letter per wire, for example "X" to "XXX" on 3 wires."""
+    key = setting_key(setting, n_qubits)
+    return key * n_qubits if len(key) == 1 else key
+
+
+def is_mixed(setting: Setting) -> bool:
+    """Return True if the setting uses more than one letter."""
+    return len(set(setting)) > 1
+
+
+def all_settings(n_qubits: int) -> tuple[Setting, ...]:
+    """Return the keys of all 3^n settings: Z, X and Y first, then the mixed ones A to Z."""
+    if n_qubits < 1:
+        raise ValueError("a circuit needs at least one qubit")
+    mixed = sorted("".join(s) for s in product("XYZ", repeat=n_qubits) if len(set(s)) > 1)
+    return (*BASES, *mixed)

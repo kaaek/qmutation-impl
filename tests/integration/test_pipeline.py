@@ -8,6 +8,7 @@ import pytest
 
 from qmutation import __main__ as cli
 from qmutation import store
+from qmutation.circuits import all_settings, is_mixed
 
 CONFIG = """
 master_seed = 7
@@ -47,8 +48,12 @@ def test_full_run_schema_and_rows(tmp_path: Path, config: Path) -> None:
     results = run_in(tmp_path, "a", config)
     assert list(results.columns) == store.SCHEMA
     assert set(results["circuit"]) == {"bell", "ghz3"}
-    assert (results.groupby("mutant_id").size() == 3).all()
-    assert (results.groupby("mutant_id")["basis"].apply(set) == {"Z", "X", "Y"}).all()
+    # Every mutant has one row for each of the 3^n settings of its circuit.
+    for circuit, n_qubits in (("bell", 2), ("ghz3", 3)):
+        part = results[results["circuit"] == circuit]
+        assert (part.groupby("mutant_id").size() == 3**n_qubits).all()
+        assert (part.groupby("mutant_id")["basis"].apply(tuple)
+                == all_settings(n_qubits)).all()
     assert (results["mutant_id"].str.split("/").str[0] == results["circuit"]).all()
 
 
@@ -70,15 +75,38 @@ def test_no_missing_n_hat_for_killable_basis(tmp_path: Path, config: Path) -> No
 def test_run_folder_is_complete(tmp_path: Path, config: Path) -> None:
     run_in(tmp_path, "a", config)
     (run_dir,) = (tmp_path / "a" / "runs").iterdir()
-    for name in ("config.toml", "manifest.json", "results.csv", "kill_rates.csv"):
+    for name in ("config.toml", "manifest.json", "results.csv", store.KILL_RATES_FILE):
         assert (run_dir / name).is_file()
     for circuit in ("bell", "ghz3"):
         assert (run_dir / "counts" / f"{circuit}.npz").is_file()
+        # Raw counts are kept for the Z, X and Y settings only.
+        keys = store.read_counts(run_dir, circuit)
+        assert keys and not any(is_mixed(k.split("|")[1]) for k in keys)
     figures = run_dir / "figures"
-    assert len(list((figures / "titled").glob("*.pdf"))) == 5
-    assert len(list((figures / "untitled").glob("*.png"))) == 5
+    assert len(list((figures / "titled").glob("*.pdf"))) == 6
+    assert len(list((figures / "untitled").glob("*.png"))) == 6
     assert (figures / "tables" / "f4_mutant_classes.csv").is_file()
+    assets = run_dir / "report_assets"
+    assert len(list((assets / "figures").glob("*.pdf"))) == 6
+    assert len(list((assets / "slides").glob("*.png"))) == 6
+    assert (assets / "tables" / "table_v_budget.tex").is_file()
+    assert (assets / "numbers.csv").is_file()
     assert not (tmp_path / "a" / "figures").exists()
+
+
+def test_mixed_settings_are_sampled_and_kill_rates_cover_them(tmp_path: Path,
+                                                              config: Path) -> None:
+    results = run_in(tmp_path, "a", config)
+    (run_dir,) = (tmp_path / "a" / "runs").iterdir()
+    mixed = results[results["basis"].map(is_mixed)]
+    sampled = mixed[np.isfinite(mixed["n_hat"])]
+    assert not sampled.empty and sampled["n_star"].notna().all()
+    rates = store.read_kill_rates(run_dir)
+    cells = set(zip(rates["mutant_id"], rates["basis"]))
+    assert set(zip(sampled["mutant_id"], sampled["basis"])) <= cells
+    # The same-letter settings keep their one-letter keys and seeds.
+    same = results[~results["basis"].map(is_mixed) & results["seed_entropy"].notna()]
+    assert set(same["basis"]) == {"Z", "X", "Y"}
 
 
 def test_rerun_gives_identical_results(tmp_path: Path, config: Path) -> None:

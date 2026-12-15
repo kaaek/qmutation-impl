@@ -4,14 +4,13 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
+from functools import cache
 
 import numpy as np
 import pandas as pd
 
-from qmutation.circuits import Basis, Circuit
+from qmutation.circuits import BASES, Circuit, Setting, all_settings, is_mixed
 from qmutation.simulate import probabilities, statevector
-
-BASES: tuple[Basis, ...] = ("Z", "X", "Y")
 
 
 class Label(str, Enum):
@@ -27,10 +26,16 @@ class ClassifierInconsistency(Exception):
 
 @dataclass(frozen=True)
 class Classification:
+    """The label and the exact data of one mutant.
+
+    p, q and delta hold one entry per setting, keyed as in `all_settings`:
+    Z, X and Y first, then the mixed settings.
+    """
+
     label: Label
-    p: dict[Basis, np.ndarray]
-    q: dict[Basis, np.ndarray]
-    delta: dict[Basis, float]
+    p: dict[Setting, np.ndarray]
+    q: dict[Setting, np.ndarray]
+    delta: dict[Setting, float]
     infidelity: float  # 1 - |<psi|phi>|^2
 
 
@@ -41,16 +46,35 @@ def _delta(p: np.ndarray, q: np.ndarray) -> float:
     return float(np.sum((p[used] - q[used]) ** 2 / total[used]))
 
 
+@cache
+def _reference(original: Circuit) -> tuple[dict[Setting, np.ndarray], np.ndarray]:
+    """Return the distributions in every setting and the state of `original`.
+
+    We cache them because every mutant of a circuit is compared with the same original.
+    The arrays are read-only, so no caller can change the cached copy.
+    """
+    p = {s: probabilities(original, s) for s in all_settings(original.n_qubits)}
+    state = statevector(original)
+    for array in (*p.values(), state):
+        array.setflags(write=False)
+    return p, state
+
+
 def classify(original: Circuit, mutant: Circuit, tol: float = 1e-9) -> Classification:
-    """Label `mutant` against `original`. Raise `ValueError` if the qubit counts differ."""
+    """Label `mutant` against `original` from all 3^n settings.
+
+    Raise `ValueError` if the qubit counts differ. A mutant is Z-killable if the
+    all-Z setting tells it apart, Z-blind if only all-X or all-Y does, and
+    mixed-basis-only if only a mixed setting does.
+    """
     if original.n_qubits != mutant.n_qubits:
         raise ValueError(
             f"qubit counts differ: {original.n_qubits} and {mutant.n_qubits}"
         )
-    p = {b: probabilities(original, b) for b in BASES}
-    q = {b: probabilities(mutant, b) for b in BASES}
-    delta = {b: _delta(p[b], q[b]) for b in BASES}
-    overlap = np.vdot(statevector(original), statevector(mutant))
+    p, state = _reference(original)
+    q = {s: probabilities(mutant, s) for s in p}
+    delta = {s: _delta(p[s], q[s]) for s in p}
+    overlap = np.vdot(state, statevector(mutant))
     infidelity = float(1.0 - abs(overlap) ** 2)
 
     if infidelity <= tol:
@@ -71,22 +95,33 @@ def count_labels(items: Sequence[Classification]) -> dict[Label, int]:
 
 
 def self_check(items: Sequence[Classification], tol: float = 1e-9) -> None:
-    """Raise `ClassifierInconsistency` if the classifications break a rule."""
+    """Raise `ClassifierInconsistency` if the classifications break a rule.
+
+    The 3^n settings fix the state up to a global phase. So a mutant that changes
+    the state must have delta above tol in some setting, mixed-basis-only included.
+    """
     for item in items:
         if item.label is Label.EQUIVALENT:
             if any(d > tol for d in item.delta.values()):
                 raise ClassifierInconsistency("an equivalent mutant has delta above tol")
-        elif item.label is not Label.MIXED_ONLY and all(
-            d <= tol for d in item.delta.values()
-        ):
+        elif all(d <= tol for d in item.delta.values()):
             raise ClassifierInconsistency(
-                f"a {item.label.value} mutant has delta at most tol in every basis"
+                f"a {item.label.value} mutant has delta at most tol in every setting"
             )
+        if item.label is Label.MIXED_ONLY:
+            if any(item.delta.get(b, 0.0) > tol for b in BASES):
+                raise ClassifierInconsistency(
+                    "a mixed-basis-only mutant has delta above tol in Z, X or Y"
+                )
+            if not any(d > tol for s, d in item.delta.items() if is_mixed(s)):
+                raise ClassifierInconsistency(
+                    "a mixed-basis-only mutant has delta at most tol in every mixed setting"
+                )
         for dists in (item.p, item.q):
             for basis, dist in dists.items():
                 if (dist < 0).any() or abs(dist.sum() - 1.0) > 1e-9:
                     raise ClassifierInconsistency(
-                        f"basis {basis}: not a valid distribution"
+                        f"setting {basis}: not a valid distribution"
                     )
     if sum(count_labels(items).values()) != len(items):
         raise ClassifierInconsistency("label counts do not add up to the mutant count")

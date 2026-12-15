@@ -70,3 +70,47 @@ def test_outputs_are_distributions() -> None:
         assert p.shape == (8,)
         assert (p >= -1e-12).all()
         assert abs(p.sum() - 1) < 1e-9
+
+
+@pytest.mark.parametrize("name", ["bell", "ghz3", "qft3", "cluster4"])
+@pytest.mark.parametrize("letter", ["Z", "X", "Y"])
+def test_same_letter_string_matches_the_letter(name: str, letter: str) -> None:
+    from qmutation.benchmarks import get_benchmark
+
+    circuit = get_benchmark(name)
+    np.testing.assert_array_equal(
+        probabilities(circuit, letter * circuit.n_qubits), probabilities(circuit, letter)
+    )
+
+
+def test_per_wire_setting_changes_only_its_wire() -> None:
+    # |+> on wire 0 and |+i> on wire 1: X on wire 0 and Y on wire 1 read 00 for sure.
+    state = _circuit(2, _gate("H", 0), _gate("H", 1), _gate("S", 1))
+    np.testing.assert_allclose(probabilities(state, "XY"), [1, 0, 0, 0], atol=1e-12)
+    # Swapping the letters reads a uniform distribution.
+    np.testing.assert_allclose(probabilities(state, "YX"), np.full(4, 0.25), atol=1e-12)
+    # Z on wire 0 sees a fair coin, Y on wire 1 still reads 0.
+    np.testing.assert_allclose(probabilities(state, "ZY"), [0.5, 0, 0.5, 0], atol=1e-12)
+
+
+def test_per_wire_setting_on_three_wires_follows_wire_order() -> None:
+    # X on wire 2 only: |0>|0>|+>. The setting ZZX reads 000; XZZ reads 0 or 1 on wire 0.
+    state = _circuit(3, _gate("H", 2))
+    np.testing.assert_allclose(probabilities(state, "ZZX")[0], 1, atol=1e-12)
+    np.testing.assert_allclose(probabilities(state, "XZZ")[[0, 1, 4, 5]], 0.25, atol=1e-12)
+
+
+def test_bell_phase_pair_differs_only_in_mixed_settings() -> None:
+    original = _circuit(2, _gate("H", 0), _gate("CNOT", 0, 1), Gate("Rz", (1,), (np.pi / 2,)))
+    mutant = _circuit(2, _gate("H", 0), _gate("CNOT", 0, 1), Gate("Rz", (1,), (-np.pi / 2,)))
+    for setting in ("Z", "X", "Y"):
+        np.testing.assert_allclose(probabilities(original, setting),
+                                   probabilities(mutant, setting), atol=1e-12)
+    p, q = probabilities(original, "XY"), probabilities(mutant, "XY")
+    assert np.all((p > 1e-12) != (q > 1e-12))  # disjoint supports
+
+
+@pytest.mark.parametrize("bad", ["XYZ", "X Y", "", "xy", "W"])
+def test_bad_setting_is_rejected(bad: str) -> None:
+    with pytest.raises(ValueError):
+        probabilities(_circuit(2, _gate("H", 0)), bad)
