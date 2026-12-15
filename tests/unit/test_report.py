@@ -126,3 +126,18 @@ def test_names() -> None:
     assert report.short_name("ghz4_phase") == "ghz4-phase"
     assert report.long_name("cluster4", 4) == "Cluster state (4 qubits)"
     assert report.tex("Deutsch–Jozsa 5%") == "Deutsch--Jozsa 5\\%"
+
+
+def test_text_numbers_match_the_hand_counted_fixture(assets: Path) -> None:
+    # Fixture: 8 mutants, all inserts; 2 equivalent, 3 Z-killable, 2 Z-blind, 1 mixed-basis-only.
+    numbers = pd.read_csv(assets / "numbers.csv").set_index("id")["value"]
+    assert int(numbers["operator[insert]"]) == 8
+    assert int(numbers["z_miss"]) == 3
+    assert float(numbers["z_miss_pct"]) == 50.0
+    assert float(numbers["z_blind_pct"]) == 33.3
+    assert int(numbers["z_blind[bell]"]) == 1 and int(numbers["z_blind[bell_phase]"]) == 1
+    assert int(numbers["mixed_operator[insert]"]) == 1
+    assert int(numbers["mixed_insert_other[bell_phase]"]) == 1
+    assert int(numbers["mixed_insert_pauli[bell_phase]"]) == 0
+    assert float(numbers["lambda_star[1]"]) == 12.99
+    assert int(numbers["budget_2n1_min"]) == 8

@@ -70,7 +70,13 @@ So a cell gives the same counts whatever the order of the run, and whatever othe
 
 1. Check out the commit in `manifest.json`.
 2. Install from `uv.lock`: `uv sync`.
-3. Run `python -m qmutation run --config data/runs/<run_id>/config.toml`.
+3. Run `uv run python -m qmutation run --config data/runs/<run_id>/config.toml`.
 4. Compare the new `results.csv` with the old one. We expect byte-identical `label`, `delta`, `nu` and `n_hat` columns, and identical `n_star` for the same seeds. Floating-point text can differ in the last digit on another machine, so the comparison tolerance is 1e-12.
 
-To redo only the tables and figures, we run `python -m qmutation analyse --run <run_id>`. It reads the stored results and never simulates again. It writes the six figures to `data/runs/<run_id>/figures/`, as PDF and PNG with and without titles (see [modules.md](modules.md)). It also writes `data/runs/<run_id>/report_assets/`: the report figures at column width, the slide figures, the report tables in LaTeX and CSV, and `numbers.csv`. Figure F5 reads the kill rates.
+To redo only the tables and figures, we run `uv run python -m qmutation analyse --run <run_id>`. It reads the stored results and never simulates again. It writes the six figures to `data/runs/<run_id>/figures/`, as PDF and PNG with and without titles (see [modules.md](modules.md)). It also writes `data/runs/<run_id>/report_assets/`: the report figures at column width, the slide figures, the report tables in LaTeX and CSV, and `numbers.csv`. Figure F5 reads the kill rates.
+
+## Notebook
+
+`notebooks/reproduce.ipynb` shows the report figures and tables of run `20261215T1307Z` from the saved files. It runs no simulation. It reads `results.csv`, `config.toml`, `manifest.json` and `report_assets/`. It rebuilds each table and `numbers.csv` from `results.csv` with `qmutation.report`, and compares them with the saved files. A last cell compares the numbers quoted in the report text with `numbers.csv` and prints the mismatches. We run it with `uv run jupyter nbconvert --to notebook --execute notebooks/reproduce.ipynb --output-dir out`. Success is no error and `0 mismatches`.
+
+The notebook cannot show Fig. 1 (drawn by hand) or Table I (typed in the report; its values are in `config.toml`).

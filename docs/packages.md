@@ -25,6 +25,9 @@ Versions are the latest stable releases we read from PyPI on 2026-12-10. We reso
 | pandas | 3.1.2 | Results CSV, grouping by circuit, label and regime |
 | matplotlib | 3.11.2 | Figures |
 | pytest | 9.2.0 | Tests, in the dev group only |
+| ipykernel, nbconvert, nbformat | 7.4.0, 7.18.0, 5.11.1 | Run `notebooks/reproduce.ipynb`, in the notebook group only |
+
+`uv sync` installs the dev and notebook groups by default (`default-groups` in `pyproject.toml`). `uv sync --no-dev --no-group notebook` installs the study only.
 
 We use `tomllib` from the standard library for configs. We add no YAML package.
 

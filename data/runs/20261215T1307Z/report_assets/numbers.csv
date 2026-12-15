@@ -64,3 +64,102 @@ false_kill[9],37.0,"chance in percent that 9 tests at alpha = 0.05 falsely kill 
 false_kill[27],75.0,"chance in percent that 27 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
 false_kill[81],98.4,"chance in percent that 81 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
 false_kill[243],100.0,"chance in percent that 243 tests at alpha = 0.05 falsely kill an equivalent mutant (independent tests, no correction)"
+operator[insert],1339,insert mutants (of all mutants)
+operator[replace],219,replace mutants (of all mutants)
+operator[delete],63,delete mutants (of all mutants)
+operator[shift_angle],4,shift_angle mutants (of all mutants)
+operator[flip_angle],2,flip_angle mutants (of all mutants)
+z_miss,447,non-equivalent mutants that Z cannot kill
+z_miss_pct,36.5,"z_miss, percent of non-equivalent"
+z_killable_pct,63.5,"Z-killable, percent of non-equivalent"
+z_blind_pct,26.6,"Z-blind, percent of non-equivalent"
+killable_same_letter_pct,90.0,"killable in Z, X or Y, percent of non-equivalent"
+same_letter_gain_pct,42,"more mutants killable in Z, X or Y than in Z alone, percent"
+z_blind[adder2],0,adder2: Z-blind mutants
+z_blind[bell],12,bell: Z-blind mutants
+z_blind[bell_phase],13,bell_phase: Z-blind mutants
+z_blind[cluster4],31,cluster4: Z-blind mutants
+z_blind[dj3],13,dj3: Z-blind mutants
+z_blind[ghz3],21,ghz3: Z-blind mutants
+z_blind[ghz4_phase],31,ghz4_phase: Z-blind mutants
+z_blind[grover2],0,grover2: Z-blind mutants
+z_blind[qft3],86,qft3: Z-blind mutants
+z_blind[teleport],118,teleport: Z-blind mutants
+mixed_basis_only_pct[cluster4],77.9,"cluster4 mixed-basis-only mutants, percent of all mixed-basis-only"
+non_equivalent[cluster4],178,cluster4 non-equivalent mutants
+mixed_basis_only_pct_non_eq[cluster4],53.4,"cluster4 mixed-basis-only, percent of its non-equivalent mutants"
+z_blind_killed[X],297,Z-blind mutants with a finite n_hat in X
+z_blind_killed[Y],233,Z-blind mutants with a finite n_hat in Y
+z_blind_killed[both],205,Z-blind mutants with a finite n_hat in X and in Y
+z_blind_only[X],92,Z-blind mutants killable in X but not in Y
+z_blind_only[Y],28,Z-blind mutants killable in Y but not in X
+mixed_infidelity_min,0.146,mixed-basis-only: smallest infidelity
+mixed_infidelity_median,1.0,mixed-basis-only: median infidelity
+mixed_infidelity_max,1.0,mixed-basis-only: largest infidelity
+mixed_operator[insert],120,mixed-basis-only mutants made by insert
+mixed_operator[flip_angle],2,mixed-basis-only mutants made by flip_angle
+mixed_insert_pauli[bell_phase],8,"bell_phase: mixed-basis-only mutants that insert X, Y or Z"
+mixed_insert_other[bell_phase],0,bell_phase: mixed-basis-only mutants that insert another gate (S or T)
+mixed_insert_pauli[cluster4],73,"cluster4: mixed-basis-only mutants that insert X, Y or Z"
+mixed_insert_other[cluster4],22,cluster4: mixed-basis-only mutants that insert another gate (S or T)
+mixed_insert_pauli[ghz4_phase],17,"ghz4_phase: mixed-basis-only mutants that insert X, Y or Z"
+mixed_insert_other[ghz4_phase],0,ghz4_phase: mixed-basis-only mutants that insert another gate (S or T)
+left_censored_pct,17.7,"left-censored share of cells with a finite n_hat, percent"
+lambda_star[1],12.99,lambda* for nu = 1
+lambda_star[3],17.17,lambda* for nu = 3
+n_hat_floor_disjoint,6.5,lambda*(1) / 2: smallest n_hat when delta = 2
+ratio_bound_left,1.54,grid floor over lambda*(1) / 2
+pair_infidelity,1.0,bell-phase pair: infidelity
+pair_mixed_settings,6,bell-phase pair: mixed settings
+pair_mixed_delta_zero,4,bell-phase pair: mixed settings with delta 0
+pair_separating,XY YX,bell-phase pair: mixed settings that separate the states
+killable_mixed,1209,mutants with a finite n_hat in some mixed setting
+killable_not_mixed,14,killable mutants with no finite n_hat in a mixed setting
+best_n_hat_max_whole_budget,367,smallest whole budget that covers every killable mutant
+fortz_ratio,27.3,10^4 shots over round(best_n_hat_max)
+budget_2n1_min,8,smallest 2^(n+1) budget over circuits
+budget_2n1_max,64,largest 2^(n+1) budget over circuits
+"budget_killed[Z,2^(n+1)]",304,killable mutants predicted to be killed
+"budget_share[Z,2^(n+1)]",24.9,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Z,100]",742,killable mutants predicted to be killed
+"budget_share[Z,100]",60.7,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Z,1e4]",776,killable mutants predicted to be killed
+"budget_share[Z,1e4]",63.5,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Z,1e5]",776,killable mutants predicted to be killed
+"budget_share[Z,1e5]",63.5,"share of killable mutants predicted to be killed, percent"
+"budget_killed[X,2^(n+1)]",202,killable mutants predicted to be killed
+"budget_share[X,2^(n+1)]",16.5,"share of killable mutants predicted to be killed, percent"
+"budget_killed[X,100]",634,killable mutants predicted to be killed
+"budget_share[X,100]",51.8,"share of killable mutants predicted to be killed, percent"
+"budget_killed[X,1e4]",679,killable mutants predicted to be killed
+"budget_share[X,1e4]",55.5,"share of killable mutants predicted to be killed, percent"
+"budget_killed[X,1e5]",679,killable mutants predicted to be killed
+"budget_share[X,1e5]",55.5,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Y,2^(n+1)]",22,killable mutants predicted to be killed
+"budget_share[Y,2^(n+1)]",1.8,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Y,100]",458,killable mutants predicted to be killed
+"budget_share[Y,100]",37.4,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Y,1e4]",477,killable mutants predicted to be killed
+"budget_share[Y,1e4]",39.0,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Y,1e5]",477,killable mutants predicted to be killed
+"budget_share[Y,1e5]",39.0,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Mixed,2^(n+1)]",543,killable mutants predicted to be killed
+"budget_share[Mixed,2^(n+1)]",44.4,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Mixed,100]",1200,killable mutants predicted to be killed
+"budget_share[Mixed,100]",98.1,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Mixed,1e4]",1209,killable mutants predicted to be killed
+"budget_share[Mixed,1e4]",98.9,"share of killable mutants predicted to be killed, percent"
+"budget_killed[Mixed,1e5]",1209,killable mutants predicted to be killed
+"budget_share[Mixed,1e5]",98.9,"share of killable mutants predicted to be killed, percent"
+"cost_all_settings[cluster4,100]",8100,cluster4: total shots with 100 shots in each of its 3^n settings
+cost_zxy[100],300,"total shots with 100 shots in each of Z, X and Y"
+mutant_a[X].n_star,20,Bell mutant A: n* in X
+mutant_a[X].kill_rate_at_n_star,0.965,Bell mutant A: kill rate at n* in X
+mutant_a[Y].n_star,20,Bell mutant A: n* in Y
+mutant_a[Y].kill_rate_at_n_star,0.96,Bell mutant A: kill rate at n* in Y
+mutant_a[XY].n_star,20,Bell mutant A: n* in XY
+mutant_a[XY].kill_rate_at_n_star,0.95,Bell mutant A: kill rate at n* in XY
+mutant_a.delta,0.667,Bell mutant A: delta in X
+mutant_a.nu,3,Bell mutant A: nu in X
+mutant_a.ratio,0.78,Bell mutant A: n*/n_hat in its best mixed setting
+mutant_a.kill_rate_at_32,1.0,Bell mutant A: kill rate in its best mixed setting at the grid point nearest 32 shots (n = 32)

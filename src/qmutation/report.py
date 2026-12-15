@@ -32,6 +32,7 @@ from qmutation.analysis import (
     shot_cost_table,
 )
 from qmutation.circuits import full_setting, is_mixed
+from qmutation.predictor import lambda_star
 
 ASSETS = "report_assets"
 COLUMN = 3.5  # IEEE column width in inches
@@ -297,6 +298,132 @@ def numbers(results: pd.DataFrame, alpha: float) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["id", "value", "meaning"])
 
 
+def text_numbers(results: pd.DataFrame, kill_rates: pd.DataFrame, alpha: float) -> pd.DataFrame:
+    """More numbers the report text quotes, each with its meaning, from the stored run only."""
+    rows: list[tuple[str, object, str]] = []
+
+    def add(key: str, value: object, meaning: str) -> None:
+        rows.append((key, value, meaning))
+
+    def pct(part: float, whole: float) -> float:
+        return round(100 * part / whole, 1)
+
+    counts = mutant_count_table(results)
+    sums = counts.sum()
+    total = int(sums.sum())
+    non_eq = total - int(sums["equivalent"])
+    first = results.groupby("mutant_id").first()
+    for operator, n in first["operator"].value_counts().items():
+        add(f"operator[{operator}]", int(n), f"{operator} mutants (of all mutants)")
+    z_miss = non_eq - int(sums["z_killable"])
+    add("z_miss", z_miss, "non-equivalent mutants that Z cannot kill")
+    add("z_miss_pct", pct(z_miss, non_eq), "z_miss, percent of non-equivalent")
+    add("z_killable_pct", pct(int(sums["z_killable"]), non_eq), "Z-killable, percent of non-equivalent")
+    add("z_blind_pct", pct(int(sums["z_blind"]), non_eq), "Z-blind, percent of non-equivalent")
+    same_k = int(first.index.isin(
+        results[~results["basis"].map(is_mixed) & _numeric(results["n_hat"]).apply(math.isfinite)]
+        ["mutant_id"]).sum())
+    add("killable_same_letter_pct", pct(same_k, non_eq), "killable in Z, X or Y, percent of non-equivalent")
+    add("same_letter_gain_pct", round(100 * (same_k / int(sums["z_killable"]) - 1)),
+        "more mutants killable in Z, X or Y than in Z alone, percent")
+    for circuit, row in counts.iterrows():
+        add(f"z_blind[{circuit}]", int(row["z_blind"]), f"{circuit}: Z-blind mutants")
+    if "cluster4" in counts.index and int(sums["mixed_basis_only"]):
+        c4 = counts.loc["cluster4"]
+        c4_non_eq = int(c4[["z_killable", "z_blind", "mixed_basis_only"]].sum())
+        add("mixed_basis_only_pct[cluster4]", pct(int(c4["mixed_basis_only"]),
+                                                  int(sums["mixed_basis_only"])),
+            "cluster4 mixed-basis-only mutants, percent of all mixed-basis-only")
+        add("non_equivalent[cluster4]", c4_non_eq, "cluster4 non-equivalent mutants")
+        add("mixed_basis_only_pct_non_eq[cluster4]", pct(int(c4["mixed_basis_only"]), c4_non_eq),
+            "cluster4 mixed-basis-only, percent of its non-equivalent mutants")
+
+    killed = results.assign(f=_numeric(results["n_hat"]).apply(math.isfinite))
+    z_blind_ids = set(results.loc[results["label"] == "z_blind", "mutant_id"])
+    by = {b: set(killed[(killed["basis"] == b) & killed["f"] & killed["mutant_id"].isin(z_blind_ids)]
+                 ["mutant_id"]) for b in ("X", "Y")}
+    add("z_blind_killed[X]", len(by["X"]), "Z-blind mutants with a finite n_hat in X")
+    add("z_blind_killed[Y]", len(by["Y"]), "Z-blind mutants with a finite n_hat in Y")
+    add("z_blind_killed[both]", len(by["X"] & by["Y"]), "Z-blind mutants with a finite n_hat in X and in Y")
+    add("z_blind_only[X]", len(by["X"] - by["Y"]), "Z-blind mutants killable in X but not in Y")
+    add("z_blind_only[Y]", len(by["Y"] - by["X"]), "Z-blind mutants killable in Y but not in X")
+
+    mixed = first[first["label"] == "mixed_basis_only"]
+    add("mixed_infidelity_min", round(float(mixed["infidelity"].min()), 3), "mixed-basis-only: smallest infidelity")
+    add("mixed_infidelity_median", round(float(mixed["infidelity"].median()), 3),
+        "mixed-basis-only: median infidelity")
+    add("mixed_infidelity_max", round(float(mixed["infidelity"].max()), 3), "mixed-basis-only: largest infidelity")
+    for operator, n in mixed["operator"].value_counts().items():
+        add(f"mixed_operator[{operator}]", int(n), f"mixed-basis-only mutants made by {operator}")
+    inserts = mixed[mixed["operator"] == "insert"]
+    gate = pd.Series(inserts.index.str.split("/").str[-1], index=inserts.index)
+    for circuit in sorted(set(inserts["circuit"])):
+        g = gate[inserts["circuit"] == circuit]
+        add(f"mixed_insert_pauli[{circuit}]", int(g.isin(["X", "Y", "Z"]).sum()),
+            f"{circuit}: mixed-basis-only mutants that insert X, Y or Z")
+        add(f"mixed_insert_other[{circuit}]", int((~g.isin(["X", "Y", "Z"])).sum()),
+            f"{circuit}: mixed-basis-only mutants that insert another gate (S or T)")
+
+    pairs = prediction_pairs(results)
+    add("left_censored_pct", pct(int((pairs["censor"] == "left").sum()), len(pairs)),
+        "left-censored share of cells with a finite n_hat, percent")
+    lam1 = lambda_star(1, alpha)
+    add("lambda_star[1]", round(lam1, 2), "lambda* for nu = 1")
+    add("lambda_star[3]", round(lambda_star(3, alpha), 2), "lambda* for nu = 3")
+    add("n_hat_floor_disjoint", round(lam1 / 2, 1), "lambda*(1) / 2: smallest n_hat when delta = 2")
+    grid_lo = float(kill_rates["n"].min())
+    add("ratio_bound_left", round(grid_lo / (lam1 / 2), 2), "grid floor over lambda*(1) / 2")
+
+    if PAIR in set(results["mutant_id"]):
+        pair = results[results["mutant_id"] == PAIR]
+        add("pair_infidelity", round(float(pair["infidelity"].iloc[0]), 3), "bell-phase pair: infidelity")
+        mx = pair[pair["basis"].map(is_mixed)]
+        add("pair_mixed_settings", len(mx), "bell-phase pair: mixed settings")
+        add("pair_mixed_delta_zero", int((mx["delta"] <= 1e-9).sum()), "bell-phase pair: mixed settings with delta 0")
+        add("pair_separating", " ".join(mx.loc[mx["delta"] > 1e-9, "basis"]),
+            "bell-phase pair: mixed settings that separate the states")
+
+    killed_mixed = killed[killed["basis"].map(is_mixed) & killed["f"]]["mutant_id"].nunique()
+    add("killable_mixed", killed_mixed, "mutants with a finite n_hat in some mixed setting")
+    killable = killed[killed["f"]]["mutant_id"].nunique()
+    add("killable_not_mixed", killable - killed_mixed, "killable mutants with no finite n_hat in a mixed setting")
+    best_max = float(_numeric(results["n_hat"]).replace(math.inf, math.nan).groupby(
+        results["mutant_id"]).min().max())
+    add("best_n_hat_max_whole_budget", math.ceil(best_max), "smallest whole budget that covers every killable mutant")
+    add("fortz_ratio", round(1e4 / round(best_max), 1), "10^4 shots over round(best_n_hat_max)")
+    qubits = _qubits(results)
+    add("budget_2n1_min", 2 ** (min(qubits.values()) + 1), "smallest 2^(n+1) budget over circuits")
+    add("budget_2n1_max", 2 ** (max(qubits.values()) + 1), "largest 2^(n+1) budget over circuits")
+    table = budget_sufficiency(results, qubits, BUDGETS)
+    for r in table.itertuples():
+        add(f"budget_killed[{r.basis},{r.budget}]", int(r.killed), "killable mutants predicted to be killed")
+        add(f"budget_share[{r.basis},{r.budget}]", round(100 * r.share, 1),
+            "share of killable mutants predicted to be killed, percent")
+    if "cluster4" in qubits:
+        add("cost_all_settings[cluster4,100]", 3 ** qubits["cluster4"] * 100,
+            "cluster4: total shots with 100 shots in each of its 3^n settings")
+    add("cost_zxy[100]", 3 * 100, "total shots with 100 shots in each of Z, X and Y")
+
+    mixed_s = best_mixed_setting(results, fg.MUTANT_A) \
+        if fg.MUTANT_A in set(results["mutant_id"]) else None
+    if mixed_s:
+        a = results[results["mutant_id"] == fg.MUTANT_A].set_index("basis")
+        for basis in ("X", "Y", mixed_s):
+            add(f"mutant_a[{basis}].n_star", a.loc[basis, "n_star"], f"Bell mutant A: n* in {basis}")
+            add(f"mutant_a[{basis}].kill_rate_at_n_star", round(float(a.loc[basis, "kill_rate_at_n_star"]), 3),
+                f"Bell mutant A: kill rate at n* in {basis}")
+        add("mutant_a.delta", round(float(a.loc["X", "delta"]), 3), "Bell mutant A: delta in X")
+        add("mutant_a.nu", int(a.loc["X", "nu"]), "Bell mutant A: nu in X")
+        add("mutant_a.ratio", round(float(a.loc[mixed_s, "n_star"]) / float(_numeric(a.loc[[mixed_s], "n_hat"]).iloc[0]), 2),
+            "Bell mutant A: n*/n_hat in its best mixed setting")
+        curve = kill_rates[(kill_rates["mutant_id"] == fg.MUTANT_A) & (kill_rates["basis"] == mixed_s)]
+        if not curve.empty:
+            near = curve.iloc[(curve["n"] - 32).abs().argsort().iloc[0]]
+            add("mutant_a.kill_rate_at_32", round(float(near["kill_rate"]), 3),
+                f"Bell mutant A: kill rate in its best mixed setting at the grid point nearest 32 shots (n = {int(near['n'])})")
+    return pd.DataFrame(rows, columns=["id", "value", "meaning"])
+
+
 def _read_alpha(run_dir: Path) -> float:
     """Read the test level from the run's own config.toml."""
     with open(run_dir / "config.toml", "rb") as f:
@@ -367,7 +494,8 @@ def save_report_assets(run_id: str, *, runs_dir: Path) -> Path:
     grid, label = fg.grid_choice(results)
     grid_counts = setting_catch_counts(results, grid, label)
     grid_counts.rename("can_kill").to_csv(folders["tables"] / f"setting_grid_{grid}.csv")
-    numbers(results, alpha).to_csv(out / "numbers.csv", index=False)
+    pd.concat([numbers(results, alpha), text_numbers(results, kill_rates, alpha)]).to_csv(
+        out / "numbers.csv", index=False)
 
     report = {
         "f1_predicted_vs_measured_wide": fg.fig_predicted_vs_measured(
