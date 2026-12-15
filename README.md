@@ -74,7 +74,7 @@ This simulates every circuit and mutant, samples counts, and writes a new folder
 uv run pytest
 ```
 
-Success is a line that ends with `passed` and no failures. The full suite takes about a minute.
+Success is a line that ends with `passed` and no failures. The full suite takes about 5 minutes.
 
 ## Where to read more
 
