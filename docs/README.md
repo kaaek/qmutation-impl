@@ -9,11 +9,11 @@ This is the EECE 435 study "Which Quantum Bugs Do Measured Counts Catch, in Whic
 For a first run, we only need a terminal and internet access. The steps are also in the [root README](../README.md).
 
 1. Install uv from <https://docs.astral.sh/uv/getting-started/installation/>. Check it with `uv --version`.
-2. In the project folder (the one with `pyproject.toml`), run `uv sync`. It installs Python 3.12.15, pennylane, numpy, scipy, pandas, matplotlib, pytest and jupyter.
+2. In the project folder (the one with `pyproject.toml`), run `uv sync`. It installs Python 3.12.15, pennylane, numpy, scipy, pandas, matplotlib, pytest and the notebook tools (ipykernel, nbconvert, nbformat).
 3. Run `uv run jupyter nbconvert --to notebook --execute notebooks/reproduce.ipynb --output-dir out`. It reads the saved run `data/runs/20261215T1307Z/` and runs no simulation.
 4. Open `out/reproduce.ipynb`. It shows the six figures and the tables of the report.
 
-Success is no error and a last cell that prints `0 mismatches`. Without uv, use Python 3.12 or newer and `pip install -e .` plus `pip install pytest jupyter nbconvert ipykernel`.
+Success is no error and a last cell that prints `0 mismatches`. Without uv, use Python 3.12 or newer and `pip install -e .` plus `pip install pytest ipykernel nbconvert nbformat`.
 
 The figures and tables are also files. They sit in `data/runs/20261215T1307Z/report_assets/`. Its `CONTENTS.md` says which file is which. The file numbers `table_ii` to `table_v` match the report table numbers.
 

@@ -10,15 +10,15 @@ You need a computer with internet access and a terminal. You do not need to know
 
 1. **Get the code.** Download the project folder, or run `git clone https://github.com/kaaek/qmutation-impl.git`. Then open a terminal in the project folder (the one that holds `pyproject.toml`).
 2. **Install uv.** uv is a tool that installs Python and every package for us. See <https://docs.astral.sh/uv/getting-started/installation/>. On Linux and macOS, run `curl -LsSf https://astral.sh/uv/install.sh | sh`. On Windows, run `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`. Then open a new terminal. Check it with `uv --version`.
-3. **Set up the project.** Run `uv sync`. It downloads Python 3.12.15 if you do not have it. It also installs pennylane, numpy, scipy, pandas and matplotlib, plus pytest, jupyter and the notebook tools. It puts everything in a folder named `.venv`.
+3. **Set up the project.** Run `uv sync`. It downloads Python 3.12.15 if you do not have it. It also installs pennylane, numpy, scipy, pandas and matplotlib, plus pytest and the notebook tools (ipykernel, nbconvert, nbformat). It puts everything in a folder named `.venv`.
 4. **Run the reproduction notebook.** Run:
 
    ```
    uv run jupyter nbconvert --to notebook --execute notebooks/reproduce.ipynb --output-dir out
    ```
 
-   This runs no simulation. It reads the saved results of run `20261215T1307Z` and takes under a minute. To click through it instead, run `uv run jupyter lab notebooks/reproduce.ipynb`.
-5. **Look at the result.** Open `out/reproduce.ipynb` in jupyter lab, VS Code or any notebook viewer. It shows the six figures and the tables.
+   This runs no simulation. It reads the saved results of run `20261215T1307Z` and takes under a minute.
+5. **Look at the result.** Open `out/reproduce.ipynb` in VS Code or any notebook viewer, or run `uv run jupyter nbconvert --to html out/reproduce.ipynb` and open the HTML file. It shows the six figures and the tables.
 
 **Success** looks like this. The command in step 4 ends with a line `Writing ... bytes to out/reproduce.ipynb` and no error. The last cell of the notebook prints `0 mismatches`.
 
@@ -32,7 +32,7 @@ Install Python 3.12 or newer from <https://www.python.org/downloads/>. Check it 
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e .
-pip install pytest jupyter nbconvert ipykernel
+pip install pytest ipykernel nbconvert nbformat
 ```
 
 Then run the same notebook command without `uv run`. The `pip` path does not use `uv.lock`, so versions may differ from the ones we tested.
