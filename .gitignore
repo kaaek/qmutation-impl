@@ -21,3 +21,7 @@ data/runs/**/counts/
 figures/
 # The report and slide assets of a run are kept, figures included.
 !data/runs/*/report_assets/figures/
+
+# Executed notebooks (the README writes them to out/)
+out/
+.ipynb_checkpoints/
