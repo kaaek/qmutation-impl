@@ -68,7 +68,7 @@ CLASS_HATCHES = {
     "mixed_basis_only": "////",
 }
 SETTING_HATCHES = {"Z": "..", "X": "\\\\\\", "Y": "xx", MIXED: "////"}
-SETTING_MARKERS = {"Z": "o", "X": "s", "Y": "D", MIXED: "."}
+SETTING_MARKERS = {"Z": "o", "X": "s", "Y": "D", MIXED: "P"}
 SETTING_LINES = {"Z": ("-.", "^"), "X": ("-", "o"), "Y": (":", "s"), MIXED: ("--", "D")}
 GRID_CMAP = LinearSegmentedColormap.from_list("mixed", ["#FBEAF3", MIXED_COLOUR, "#4A1533"])
 CLASS_NAMES = {
@@ -210,7 +210,7 @@ def fig_predicted_vs_measured(df: pd.DataFrame, title: bool,
             rows = part[part["row"] == row_name]
             colour = SETTING_COLOURS[row_name]
             done = rows[rows["censor"] == "none"]
-            ax.scatter(done["n_hat"], done["n_star"], s=dot * (2 if row_name == MIXED else 3),
+            ax.scatter(done["n_hat"], done["n_star"], s=dot * 3,
                        color=colour, marker=SETTING_MARKERS[row_name], lw=0,
                        rasterized=True)
             left = rows[rows["censor"] == "left"]
@@ -262,7 +262,7 @@ def fig_error_by_regime(df: pd.DataFrame, title: bool,
     ax.set_yscale("log")
     ax.axhspan(*BAND, color="0.88", lw=0)
     ax.axhline(1.0, color="black", lw=1)
-    dot = 3.0 * font / FONT_SIZE
+    dot = 5.0 * font / FONT_SIZE
     ticks, tick_labels = [], []
     for pos, name in enumerate(REGIMES):
         part = pairs[pairs["regime"] == name]
@@ -278,7 +278,7 @@ def fig_error_by_regime(df: pd.DataFrame, title: bool,
             mask = (part["row"] == row_name).to_numpy()
             ax.scatter(pos + offsets[mask], part["ratio"].to_numpy()[mask], s=dot,
                        color=SETTING_COLOURS[row_name], marker=SETTING_MARKERS[row_name],
-                       lw=0, alpha=0.5, rasterized=True)
+                       lw=0, alpha=0.5, rasterized=True, zorder=3)
         box = ax.boxplot(
             [part["ratio"].to_numpy()], positions=[pos], widths=0.6, patch_artist=True,
             showfliers=False, medianprops={"color": "black", "lw": 1.5},
@@ -325,8 +325,8 @@ def fig_budget_sufficiency(df: pd.DataFrame, title: bool,
     ax.set_ylim(0, 100)
     ax.set_xlabel(XLABELS["F3"])
     ax.set_ylabel(YLABELS["F3"])
-    ax.legend(title="Setting", loc="upper left", ncols=2, handletextpad=0.4,
-              columnspacing=0.8)
+    fig.legend(*ax.get_legend_handles_labels(), title="Setting", loc="outside upper center",
+               ncols=4, handletextpad=0.4, columnspacing=1.0, frameon=False)
     if note:
         ax.text(
             0.0, -0.22, "The budget $2^{n+1}$ uses the qubit count of each circuit.",

@@ -197,7 +197,8 @@ def table_false_kill(results: pd.DataFrame, alpha: float) -> tuple[pd.DataFrame,
     """Chance that an equivalent mutant is falsely killed when every setting is tested."""
     table = false_kill_table(sorted(set(_qubits(results).values())), alpha)
     body = [[r.settings.replace("3^", "$3^") + ("$" if "3^" in r.settings else ""),
-             str(r.n_tests), _pct(r.chance)] for r in table.itertuples()]
+             str(r.n_tests), "$>$99.9\\%" if r.chance > 0.9995 else _pct(r.chance)]
+            for r in table.itertuples()]
     header = ["Settings tested", "Tests", f"$1 - {1 - alpha:g}^{{\\mathrm{{tests}}}}$"]
     return table, _tabular("lrr", header, body)
 
