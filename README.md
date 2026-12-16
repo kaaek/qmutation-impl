@@ -1,6 +1,6 @@
 # qmutation-impl
 
-This is the code for the EECE 435 study "Which Quantum Bugs Do Measured Counts Catch, in Which Bases and with How Many Shots?".
+This is the code for the EECE 435 study "Predicting the Shots to Kill in Quantum Mutation Testing".
 
 We ask one question. Can we predict the shots a single-gate mutant needs from the exact output distributions of the original circuit and the mutant? We generate all single-gate mutants of ten small benchmark circuits. We classify each mutant exactly with PennyLane, in the Z, X and Y bases and in all 3^n mixed per-wire settings. We predict its shot count and check the prediction against seeded sampling.
 
@@ -18,6 +18,7 @@ You need a computer with internet access and a terminal. You do not need to know
    ```
 
    This runs no simulation. It reads the saved results of run `20261215T1307Z` and takes under a minute.
+
 5. **Look at the result.** Open `out/reproduce.ipynb` in VS Code or any notebook viewer, or run `uv run jupyter nbconvert --to html out/reproduce.ipynb` and open the HTML file. It shows the six figures and the tables.
 
 **Success** looks like this. The command in step 4 ends with a line `Writing ... bytes to out/reproduce.ipynb` and no error. The last cell of the notebook prints `0 mismatches`.
@@ -41,22 +42,22 @@ Then run the same notebook command without `uv run`. The `pip` path does not use
 
 All files are in `data/runs/20261215T1307Z/report_assets/`. `CONTENTS.md` there describes each one.
 
-| Report item | File | Made by the notebook |
-|---|---|---|
-| Fig. 1, system model | none (drawn by hand in the report) | no |
-| Fig. F1, predicted against measured shots | `figures/f1_predicted_vs_measured_wide.pdf` and `.png` | shown |
-| Fig. F2, error by regime | `figures/f2_error_by_regime_col` | shown |
-| Fig. F3, budget sufficiency | `figures/f3_budget_sufficiency_col` | shown |
-| Fig. F4, mutant classes | `figures/f4_mutant_classes_col` | shown |
-| Fig. F5, kill curve of Bell mutant A | `figures/f5_kill_curve_col` | shown |
-| Fig. F6, setting grid of cluster4 | `figures/f6_setting_grid_col` | shown |
-| Table I, simulation parameters | none (typed in the report); the values are in `config.toml` | shown from `config.toml` |
-| Table II, prediction error | `tables/table_ii_prediction_error.csv` and `.tex` | rebuilt and compared |
-| Table III, mutant classes | `tables/table_iii_mutant_classes.csv` and `.tex` | rebuilt and compared |
-| Table IV, bell_phase mixed pair | `tables/table_iv_bell_phase_pair.csv` and `.tex` | rebuilt and compared |
-| Table V, budget | `tables/table_v_budget.csv` and `.tex` | rebuilt and compared |
-| Shot cost, false-kill chance | `tables/table_shot_cost`, `tables/table_false_kill` | rebuilt and compared |
-| Every number in the text | `numbers.csv` | rebuilt and compared |
+| Report item                               | File                                                        | Made by the notebook     |
+| ----------------------------------------- | ----------------------------------------------------------- | ------------------------ |
+| Fig. 1, system model                      | none (drawn by hand in the report)                          | no                       |
+| Fig. F1, predicted against measured shots | `figures/f1_predicted_vs_measured_wide.pdf` and `.png`      | shown                    |
+| Fig. F2, error by regime                  | `figures/f2_error_by_regime_col`                            | shown                    |
+| Fig. F3, budget sufficiency               | `figures/f3_budget_sufficiency_col`                         | shown                    |
+| Fig. F4, mutant classes                   | `figures/f4_mutant_classes_col`                             | shown                    |
+| Fig. F5, kill curve of Bell mutant A      | `figures/f5_kill_curve_col`                                 | shown                    |
+| Fig. F6, setting grid of cluster4         | `figures/f6_setting_grid_col`                               | shown                    |
+| Table I, simulation parameters            | none (typed in the report); the values are in `config.toml` | shown from `config.toml` |
+| Table II, prediction error                | `tables/table_ii_prediction_error.csv` and `.tex`           | rebuilt and compared     |
+| Table III, mutant classes                 | `tables/table_iii_mutant_classes.csv` and `.tex`            | rebuilt and compared     |
+| Table IV, bell_phase mixed pair           | `tables/table_iv_bell_phase_pair.csv` and `.tex`            | rebuilt and compared     |
+| Table V, budget                           | `tables/table_v_budget.csv` and `.tex`                      | rebuilt and compared     |
+| Shot cost, false-kill chance              | `tables/table_shot_cost`, `tables/table_false_kill`         | rebuilt and compared     |
+| Every number in the text                  | `numbers.csv`                                               | rebuilt and compared     |
 
 The file numbers match the report table numbers. The `slides/` folder holds the same six figures for slides.
 
