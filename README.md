@@ -6,6 +6,28 @@ This is the code for the EECE 435 study "Predicting the Shots to Kill in Quantum
 
 We ask one question. Can we predict the shots a single-gate mutant needs from the exact output distributions of the original circuit and the mutant? We generate all single-gate mutants of ten small benchmark circuits. We classify each mutant exactly with PennyLane, in the Z, X and Y bases and in all 3^n mixed per-wire settings. We predict its shot count and check the prediction against seeded sampling.
 
+## What we found
+
+We classify every mutant exactly. Of 1,627 mutants, 1,223 change the output state. Z measurements miss 447 of these 1,223 (36.5%).
+
+![Bar chart of mutants per circuit, split by class. Z measurements miss 447 of 1,223 non-equivalent mutants.](docs/images/mutant-classes.png)
+
+*Mutants per circuit and class. Z measurements miss 447 of the 1,223 non-equivalent mutants.*
+
+X and Y recover 325 of the 447. The other 122 look identical in Z, X and Y. Only mixed settings catch them, where different wires use different bases. Of the 122, 120 are insert mutants and 2 are flip-angle mutants. They come from three circuits. The 122 is a count, not a rate.
+
+![Grid of the 81 measurement settings of the four-qubit cluster circuit, shaded by the share of its 95 mixed-basis-only mutants each setting kills.](docs/images/setting-grid.png)
+
+*The 81 settings of the four-qubit cluster circuit. The best setting, YXXY, kills 86 of its 95 mixed-basis-only mutants.*
+
+We then predict the shots to kill from the exact output distributions. We check the prediction against seeded sampling. Of 32,691 cases that we could measure, 98.9% lie within a factor of two of the prediction.
+
+![Scatter plot of measured shots to kill against predicted shots, in three panels, one per regime. Almost all points lie inside the factor-of-two band.](docs/images/predicted-vs-measured.png)
+
+*Measured shots to kill against predicted shots, one panel per regime. The grey band is a factor of two.*
+
+Which circuits and mutation operators produce mixed-basis-only mutants is future work. We will study it in a qualitative follow-up.
+
 ## Quick start: see the report figures and tables
 
 You need a computer with internet access and a terminal. You do not need to know Python. This takes about 5 minutes the first time.
